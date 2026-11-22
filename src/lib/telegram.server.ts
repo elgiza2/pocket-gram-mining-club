@@ -22,7 +22,7 @@ export type Btn = { text: string; style?: BtnStyle } & (
 export const keyboard = (rows: Btn[][]) => ({ inline_keyboard: rows });
 
 export function botConnected() {
-  return !!process.env["TELEGRAM_API_KEY"] && !!process.env["LOVABLE_API_KEY"];
+  return !!process.env["TELEGRAM_BOT_TOKEN"] || (!!process.env["TELEGRAM_API_KEY"] && !!process.env["LOVABLE_API_KEY"]);
 }
 
 function stripStyles(body: Record<string, unknown>) {
@@ -43,16 +43,19 @@ function stripStyles(body: Record<string, unknown>) {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export async function tgApi<T = any>(method: string, body: Record<string, unknown> = {}, retried = false): Promise<T> {
+  const token = process.env["TELEGRAM_BOT_TOKEN"];
   const lovableKey = process.env["LOVABLE_API_KEY"];
   const tgKey = process.env["TELEGRAM_API_KEY"];
-  if (!lovableKey || !tgKey) throw new TgError(0, "The Telegram bot is not connected yet");
-  const res = await fetch(`${GATEWAY_URL}/${method}`, {
+  if (!token && (!lovableKey || !tgKey)) throw new TgError(0, "The Telegram bot is not connected yet");
+  const url = token ? `https://api.telegram.org/bot${token}/${method}` : `${GATEWAY_URL}/${method}`;
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (!token) {
+    headers["Authorization"] = `Bearer ${lovableKey}`;
+    headers["X-Connection-Api-Key"] = tgKey!;
+  }
+  const res = await fetch(url, {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${lovableKey}`,
-      "X-Connection-Api-Key": tgKey,
-      "Content-Type": "application/json",
-    },
+    headers,
     body: JSON.stringify(body),
   });
   const text = await res.text();
@@ -96,7 +99,7 @@ export async function refreshBot() {
 }
 
 export function webhookSecret() {
-  const key = process.env["TELEGRAM_API_KEY"] ?? "";
+  const key = process.env["TELEGRAM_BOT_TOKEN"] ?? process.env["TELEGRAM_API_KEY"] ?? "";
   return createHash("sha256").update(`telegram-webhook:${key}`).digest("base64url");
 }
 
