@@ -1,7 +1,7 @@
 import { db, getSettings, rpc } from "./db.server";
 import { fmtTalon } from "./game/format";
 import { adminRole, ensurePlayer } from "./game.server";
-import { escapeHtml, getBot, keyboard, tgApi, type Btn } from "./telegram.server";
+import { escapeHtml, getBot, keyboard, TG_ICON, tgApi, type Btn } from "./telegram.server";
 
 interface TgMessage {
   message_id: number;
@@ -66,16 +66,18 @@ export async function welcome(chatId: number, firstName: string, appUrl: string)
   const invite = `https://t.me/${bot.username}?startapp=r${chatId}`;
   const settings = await getSettings();
   const buttons: Btn[][] = [
-    [{ text: "⛏ Start mining", web_app: { url: `${appUrl}/` }, style: "success" }],
+    [{ text: "Start mining", icon_custom_emoji_id: TG_ICON.mine, web_app: { url: `${appUrl}/` }, style: "success" }],
     [
-      { text: "🎁 Daily quests", web_app: { url: `${appUrl}/tasks` }, style: "primary" },
-      { text: "👥 Invite & earn", web_app: { url: `${appUrl}/friends` }, style: "primary" },
+      { text: "Daily quests", icon_custom_emoji_id: TG_ICON.quest, web_app: { url: `${appUrl}/tasks` }, style: "primary" },
+      { text: "Invite & earn", icon_custom_emoji_id: TG_ICON.earn, web_app: { url: `${appUrl}/friends` }, style: "success" },
     ],
     [
-      { text: "📣 Community", url: settings.community_url },
+      { text: "Community", icon_custom_emoji_id: TG_ICON.community, url: settings.community_url, style: "primary" },
       {
-        text: "🔗 Share link",
+        text: "Share link",
+        icon_custom_emoji_id: TG_ICON.share,
         url: `https://t.me/share/url?url=${encodeURIComponent(invite)}&text=${encodeURIComponent("⛏ Mine TALON with me — free server inside!")}`,
+        style: "primary",
       },
     ],
   ];
@@ -122,7 +124,9 @@ export async function handleUpdate(update: TgUpdate, appUrl: string) {
       await tgApi("editMessageReplyMarkup", {
         chat_id: cq.message.chat.id,
         message_id: cq.message.message_id,
-        reply_markup: keyboard([[{ text: "✅ Gift claimed — open TALON", web_app: { url: `${appUrl}/` }, style: "success" }]]),
+        reply_markup: keyboard([
+          [{ text: "Gift claimed — open TALON", icon_custom_emoji_id: TG_ICON.coin, web_app: { url: `${appUrl}/` }, style: "success" }],
+        ]),
       }).catch(() => undefined);
     }
     return;
@@ -161,7 +165,9 @@ export async function handleUpdate(update: TgUpdate, appUrl: string) {
       chat_id: msg.chat.id,
       text: `🛠 <b>TALON control room</b>\n\nRole: <b>${role === "owner" ? "Owner" : "Tasks manager"}</b>`,
       parse_mode: "HTML",
-      reply_markup: keyboard([[{ text: "Open admin panel", web_app: { url: `${appUrl}/101` }, style: "primary" }]]),
+      reply_markup: keyboard([
+        [{ text: "Open admin panel", icon_custom_emoji_id: TG_ICON.admin, web_app: { url: `${appUrl}/101` }, style: "primary" }],
+      ]),
     });
     return;
   }
@@ -172,7 +178,9 @@ export async function handleUpdate(update: TgUpdate, appUrl: string) {
       chat_id: msg.chat.id,
       text: `💰 <b>Balance:</b> ${fmtTalon(Number(p?.balance ?? 0), 6)} TALON`,
       parse_mode: "HTML",
-      reply_markup: keyboard([[{ text: "⛏ Open TALON", web_app: { url: `${appUrl}/` }, style: "success" }]]),
+      reply_markup: keyboard([
+        [{ text: "Open TALON", icon_custom_emoji_id: TG_ICON.mine, web_app: { url: `${appUrl}/` }, style: "success" }],
+      ]),
     });
     return;
   }

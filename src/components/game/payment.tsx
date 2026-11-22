@@ -1,15 +1,15 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Check, Copy, Loader2, Wallet } from "lucide-react";
+import { Check, Loader2, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { Drawer, DrawerContent, DrawerTitle, DrawerDescription } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
 import { checkPayment, startPayment } from "@/lib/game.functions";
-import { fmtGram, shortAddr } from "@/lib/game/format";
+import { fmtGram } from "@/lib/game/format";
 import type { GameState, PaymentIntent, PaymentKind } from "@/lib/game/types";
 import { STATE_KEY } from "@/lib/game/use-game";
-import { haptic, openLink } from "@/lib/telegram-webapp";
-import { payWithTonConnect, tonkeeperLink } from "@/lib/tonconnect";
+import { haptic } from "@/lib/telegram-webapp";
+import { payWithTonConnect } from "@/lib/tonconnect";
 
 interface PayRequest {
   kind: PaymentKind;
@@ -21,28 +21,6 @@ interface PayRequest {
 
 const Ctx = createContext<(r: PayRequest) => void>(() => undefined);
 export const usePay = () => useContext(Ctx);
-
-function CopyRow({ label, value }: { label: string; value: string }) {
-  const [done, setDone] = useState(false);
-  return (
-    <button
-      type="button"
-      onClick={() => {
-        void navigator.clipboard?.writeText(value);
-        haptic.tap();
-        setDone(true);
-        setTimeout(() => setDone(false), 1500);
-      }}
-      className="press flex w-full items-center justify-between gap-3 rounded-2xl bg-ink/5 px-4 py-3 text-left"
-    >
-      <div className="min-w-0">
-        <div className="eyebrow">{label}</div>
-        <div className="num mt-0.5 truncate text-[15px] font-bold">{label === "Address" ? shortAddr(value) : value}</div>
-      </div>
-      {done ? <Check className="size-4 shrink-0 text-success" /> : <Copy className="size-4 shrink-0" />}
-    </button>
-  );
-}
 
 export function PaymentProvider({ children }: { children: ReactNode }) {
   const qc = useQueryClient();
@@ -170,36 +148,20 @@ export function PaymentProvider({ children }: { children: ReactNode }) {
 
             {intent && status !== "paid" && (
               <div className="mt-5 space-y-3">
-                <Button size="lg" className="w-full" onClick={payWallet} disabled={status === "sending"}>
-                  {status === "sending" ? <Loader2 className="animate-spin" /> : <Wallet />}
-                  Pay with wallet
-                </Button>
                 <Button
                   size="lg"
-                  variant="glass"
                   className="w-full"
-                  onClick={() => {
-                    openLink(tonkeeperLink(intent));
-                    startPolling();
-                  }}
+                  onClick={payWallet}
+                  disabled={status === "sending" || status === "checking"}
                 >
-                  Open Tonkeeper
+                  {status === "sending" ? <Loader2 className="animate-spin" /> : <Wallet />}
+                  {status === "sending" ? "Opening wallet…" : "Connect wallet & pay"}
                 </Button>
-                <details className="rounded-3xl bg-ink/4 p-3">
-                  <summary className="cursor-pointer px-1 text-[13px] font-bold">Pay manually</summary>
-                  <div className="mt-3 space-y-2">
-                    <CopyRow label="Address" value={intent.address} />
-                    <CopyRow label="Comment (required)" value={intent.memo} />
-                    <CopyRow label="Amount" value={`${intent.amountGram}`} />
-                    <p className="px-1 text-[12px] font-medium text-muted-foreground">
-                      Send exactly this amount with the comment — that's how we match your payment.
-                    </p>
+                {status === "checking" && (
+                  <div className="glass flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-[13px] font-semibold text-muted-foreground">
+                    <Loader2 className="size-4 animate-spin" /> Confirming payment automatically…
                   </div>
-                </details>
-                <Button variant="ghost" className="w-full" onClick={() => check(false)}>
-                  {status === "checking" && <Loader2 className="animate-spin" />}
-                  I've paid — check now
-                </Button>
+                )}
               </div>
             )}
 

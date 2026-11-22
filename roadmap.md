@@ -17,3 +17,7 @@
 - [x] Free Starter Node, 10x mining, instant referral bonus, ads before rewards, calmer UI
 - [x] Extra-clean Vela styling across every page + animated glass bottom navigation
 - [x] FinanceEmoji /start artwork and caption + published Mini App URL
+- [ ] Custom glossy 3D bottom-nav icons + colored FinanceEmoji bot buttons
+- [ ] Wallet-connect automatic payments only (remove Tonkeeper/manual payment UI)
+- [ ] Daily referral contest with rewards for the top 10
+- [ ] TALON token link and live price on the Mine page

@@ -1,5 +1,5 @@
 import { db } from "./db.server";
-import { escapeHtml, keyboard, tgApi } from "./telegram.server";
+import { escapeHtml, keyboard, TG_ICON, tgApi } from "./telegram.server";
 
 const AI = "https://ai.gateway.lovable.dev/v1";
 
@@ -113,7 +113,7 @@ export async function publishChannelPost(opts: { slot: string; appUrl: string; c
     caption: caption.slice(0, 1020),
     parse_mode: "HTML",
     reply_markup: keyboard([
-      [{ text: "⛏ Open TALON", url: `https://t.me/${opts.botUsername}?startapp=news`, style: "success" }],
+      [{ text: "Open TALON", icon_custom_emoji_id: TG_ICON.mine, url: `https://t.me/${opts.botUsername}?startapp=news`, style: "success" }],
     ]),
   });
   return { messageId: msg.message_id, headline, photo };

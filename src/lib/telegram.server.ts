@@ -13,7 +13,18 @@ export class TgError extends Error {
 }
 
 export type BtnStyle = "primary" | "success" | "danger";
-export type Btn = { text: string; style?: BtnStyle } & (
+export const TG_ICON = {
+  mine: "5197371802136892976",
+  coin: "5377505475015235101",
+  boost: "5195033767969839232",
+  quest: "5310278924616356636",
+  earn: "5287231198098117669",
+  community: "5303138782004924588",
+  share: "5429651785352501917",
+  admin: "5197288647275071607",
+  cart: "5312361253610475399",
+} as const;
+export type Btn = { text: string; style: BtnStyle; icon_custom_emoji_id?: string } & (
   | { web_app: { url: string } }
   | { url: string }
   | { callback_data: string }
@@ -25,7 +36,7 @@ export function botConnected() {
   return !!process.env["TELEGRAM_BOT_TOKEN"] || (!!process.env["TELEGRAM_API_KEY"] && !!process.env["LOVABLE_API_KEY"]);
 }
 
-function stripStyles(body: Record<string, unknown>) {
+function stripButtonExtras(body: Record<string, unknown>) {
   const rm = body["reply_markup"] as { inline_keyboard?: Btn[][] } | undefined;
   if (!rm?.inline_keyboard) return body;
   return {
@@ -33,7 +44,7 @@ function stripStyles(body: Record<string, unknown>) {
     reply_markup: {
       inline_keyboard: rm.inline_keyboard.map((row) =>
         row.map((b) => {
-          const { style: _s, ...rest } = b;
+          const { style: _s, icon_custom_emoji_id: _i, ...rest } = b;
           return rest;
         }),
       ),
@@ -67,8 +78,8 @@ export async function tgApi<T = any>(method: string, body: Record<string, unknow
   }
   if (!res.ok || !json?.ok) {
     const desc = json?.description ?? text.slice(0, 300);
-    if (!retried && res.status === 400 && /button|style|keyboard/i.test(desc) && body["reply_markup"]) {
-      return tgApi<T>(method, stripStyles(body), true);
+    if (!retried && res.status === 400 && /button|style|keyboard|custom.emoji/i.test(desc) && body["reply_markup"]) {
+      return tgApi<T>(method, stripButtonExtras(body), true);
     }
     throw new TgError(json?.error_code ?? res.status, `Telegram ${method} failed [${res.status}]: ${desc}`);
   }

@@ -1,18 +1,17 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Pickaxe, Server, Target, Users, Wallet } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { fmtTalon } from "@/lib/game/format";
 import { haptic } from "@/lib/telegram-webapp";
 import { useGame } from "@/lib/game/use-game";
-import { Coin } from "./ui";
+import { Coin, TintedObject } from "./ui";
 
 const TABS = [
-  { to: "/", label: "Mine", icon: Pickaxe },
-  { to: "/servers", label: "Servers", icon: Server },
-  { to: "/tasks", label: "Quests", icon: Target },
-  { to: "/friends", label: "Friends", icon: Users },
-  { to: "/wallet", label: "Wallet", icon: Wallet },
+  { to: "/", label: "Mine", image: "/game/nav-mine.webp", tint: "var(--tint-yellow)" },
+  { to: "/servers", label: "Servers", image: "/game/nav-servers.webp", tint: "var(--tint-orange)" },
+  { to: "/tasks", label: "Quests", image: "/game/nav-quests.webp", tint: "var(--tint-green)" },
+  { to: "/friends", label: "Friends", image: "/game/nav-friends.webp", tint: "var(--tint-rose)" },
+  { to: "/wallet", label: "Wallet", image: "/game/nav-wallet.webp", tint: "var(--tint-yellow)" },
 ] as const;
 
 export function BottomNav() {
@@ -31,7 +30,6 @@ export function BottomNav() {
         />
         {TABS.map((t, index) => {
           const active = index === activeIndex;
-          const Icon = t.icon;
           return (
             <Link
               key={t.to}
@@ -43,9 +41,13 @@ export function BottomNav() {
                 active ? "text-cream" : "text-ink-soft",
               )}
             >
-              <Icon
-                className={cn("size-5 transition-transform duration-500 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)]", active && "-translate-y-0.5 scale-110")}
-                strokeWidth={active ? 2.35 : 1.9}
+              <TintedObject
+                src={t.image}
+                tint={t.tint}
+                className={cn(
+                  "size-7 opacity-60 transition-[transform,opacity] duration-500 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)]",
+                  active && "-translate-y-0.5 scale-110 opacity-100",
+                )}
               />
               <span>{t.label}</span>
             </Link>

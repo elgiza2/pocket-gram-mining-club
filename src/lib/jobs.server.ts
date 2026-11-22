@@ -4,7 +4,7 @@ import { flashPrice, flashServerId } from "./game/economy";
 import { fmtTalon } from "./game/format";
 import { verifyPending } from "./payments.server";
 import { publishChannelPost } from "./posts.server";
-import { botConnected, escapeHtml, getBot, keyboard, TgError, tgApi, type Btn } from "./telegram.server";
+import { botConnected, escapeHtml, getBot, keyboard, TG_ICON, TgError, tgApi, type Btn } from "./telegram.server";
 
 /** UTC hours for user notifications and channel posts. */
 export const NOTIFY_SLOTS = [
@@ -82,7 +82,12 @@ function pick<T>(arr: readonly T[], seed: number) {
 
 export async function composeBroadcast(payload: Record<string, unknown>, appUrl: string) {
   const day = Math.floor(Date.now() / 86_400_000);
-  const open = (text: string, style: Btn["style"] = "success"): Btn => ({ text, web_app: { url: `${appUrl}/` }, style });
+  const open = (text: string, style: Btn["style"] = "success", icon: string = TG_ICON.mine): Btn => ({
+    text,
+    icon_custom_emoji_id: icon,
+    web_app: { url: `${appUrl}/` },
+    style,
+  });
   const tpl = String(payload["tpl"]);
   let flashName = "";
   let flashGram = 0;
@@ -104,7 +109,7 @@ export async function composeBroadcast(payload: Record<string, unknown>, appUrl:
             ],
             day,
           ),
-          buttons: [[open("⛏ Claim TALON")]],
+          buttons: [[open("Claim TALON")]],
         };
       case "turbo":
         return {
@@ -115,7 +120,7 @@ export async function composeBroadcast(payload: Record<string, unknown>, appUrl:
             ],
             day,
           ),
-          buttons: [[open("⚡ Start Turbo", "primary")]],
+          buttons: [[open("Start Turbo", "primary", TG_ICON.boost)]],
         };
       case "quests":
         return {
@@ -126,26 +131,40 @@ export async function composeBroadcast(payload: Record<string, unknown>, appUrl:
             ],
             day,
           ),
-          buttons: [[open("🎯 Open quests", "primary")]],
+          buttons: [[open("Open quests", "primary", TG_ICON.quest)]],
         };
       case "flash":
         return {
           text: `🔥 <b>Flash deal — 35% off</b>\n\n<b>${escapeHtml(flashName)}</b> for only <b>${flashGram} GRAM</b>.\nEnds at midnight UTC. One per miner.`,
-          buttons: [[open("🛒 Grab the deal", "danger")]],
+          buttons: [[open("Grab the deal", "danger", TG_ICON.cart)]],
         };
       case "gift":
         return {
           text: `🎁 <b>A gift for you, ${name}</b>\n\n<b>+${fmtTalon(num(payload["amount"]), 4)} TALON</b> is waiting.\nTap below — it lands in your balance instantly.`,
           buttons: [
-            [{ text: "🎁 Claim gift", callback_data: `gift:${payload["gift_id"]}`, style: "success" } as Btn],
-            [open("⛏ Open TALON", "primary")],
+            [
+              {
+                text: "Claim gift",
+                icon_custom_emoji_id: TG_ICON.coin,
+                callback_data: `gift:${payload["gift_id"]}`,
+                style: "success",
+              },
+            ],
+            [open("Open TALON", "primary")],
           ],
         };
       default: {
         const buttons: Btn[][] = [];
         if (payload["button_text"] && payload["button_url"])
-          buttons.push([{ text: String(payload["button_text"]), url: String(payload["button_url"]), style: "primary" }]);
-        buttons.push([open("⛏ Open TALON")]);
+          buttons.push([
+            {
+              text: String(payload["button_text"]),
+              icon_custom_emoji_id: TG_ICON.share,
+              url: String(payload["button_url"]),
+              style: "primary",
+            },
+          ]);
+        buttons.push([open("Open TALON")]);
         return { text: String(payload["text"] ?? "").replace(/\{name\}/g, name), buttons };
       }
     }
