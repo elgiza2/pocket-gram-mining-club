@@ -97,9 +97,9 @@
   --tint-rose: oklch(0.66 0.17 340);
 
   /* Glass */
-  --glass: oklch(1 0 0 / 0.55);
-  --glass-strong: oklch(1 0 0 / 0.78);
-  --glass-edge: oklch(1 0 0 / 0.75);
+  --glass: oklch(1 0 0 / 0.58);
+  --glass-strong: oklch(1 0 0 / 0.82);
+  --glass-edge: oklch(1 0 0 / 0.68);
 
   --background: var(--cream);
   --foreground: var(--ink);
@@ -159,10 +159,10 @@
   overflow: hidden;
   border-radius: var(--radius-4xl);
   background:
-    radial-gradient(120% 90% at 12% 0%, var(--p1) 0%, transparent 60%),
-    radial-gradient(110% 100% at 100% 100%, var(--p2) 0%, transparent 65%),
-    linear-gradient(160deg, var(--p1), var(--p2));
-  transition: --p1 1.2s ease, --p2 1.2s ease;
+    radial-gradient(95% 90% at 86% 76%, var(--p2) 0%, transparent 68%),
+    radial-gradient(85% 70% at 32% 105%, var(--p2) 0%, transparent 62%),
+    linear-gradient(180deg, var(--p1), var(--p2));
+  transition: --p1 0.77s ease, --p2 0.77s ease;
   &::after {
     content: "";
     position: absolute;
@@ -170,7 +170,7 @@
     z-index: -1;
     background-image: var(--grain);
     mix-blend-mode: multiply;
-    opacity: 0.22;
+    opacity: 0.18;
     pointer-events: none;
   }
 }
@@ -194,15 +194,13 @@
 /* ---------- iOS glass ---------- */
 @utility glass {
   background: var(--glass);
-  -webkit-backdrop-filter: blur(22px) saturate(1.7);
-  backdrop-filter: blur(22px) saturate(1.7);
+  backdrop-filter: blur(24px) saturate(1.55);
   border: 1px solid var(--glass-edge);
   box-shadow: var(--shadow-soft);
 }
 @utility glass-strong {
   background: var(--glass-strong);
-  -webkit-backdrop-filter: blur(28px) saturate(1.8);
-  backdrop-filter: blur(28px) saturate(1.8);
+  backdrop-filter: blur(30px) saturate(1.65);
   border: 1px solid var(--glass-edge);
   box-shadow: var(--shadow-soft);
 }
@@ -213,9 +211,9 @@
 /* ---------- Display type ---------- */
 @utility display {
   font-family: var(--font-display);
-  font-weight: 800;
-  letter-spacing: -0.05em;
-  line-height: 0.9;
+  font-weight: 500;
+  letter-spacing: -0.032em;
+  line-height: 0.92;
 }
 @utility eyebrow {
   font-size: 0.68rem;

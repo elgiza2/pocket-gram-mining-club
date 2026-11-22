@@ -58,7 +58,7 @@ function FriendsPage() {
             <Pill className="bg-cream/70">Your squad</Pill>
             <TintedObject src="/game/crew-mira.webp" natural className="size-20" />
           </div>
-          <div className="display num mt-1 text-[60px]">{me.activeInvites}</div>
+          <div className="display num mt-1 text-[52px]">{me.activeInvites}</div>
           <div className="text-[13px] font-bold text-ink-soft">verified friends · {me.invites} joined</div>
           {nextTier && (
             <div className="mt-4">
@@ -100,7 +100,7 @@ function FriendsPage() {
       <div className="mt-4 grid grid-cols-2 gap-3">
         {perks.map((p) => (
           <Panel key={p.small} hue={p.hue} className="p-4">
-            <div className="display num text-[34px]">{p.big}</div>
+            <div className="display num text-[32px]">{p.big}</div>
             <div className="mt-1 text-[12px] font-bold text-ink-soft">{p.small}</div>
           </Panel>
         ))}

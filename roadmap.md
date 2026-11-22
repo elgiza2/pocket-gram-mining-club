@@ -15,3 +15,5 @@
 - [x] Connect Telegram bot (@Talonminibot)
 - [ ] Link bot from /101 → Settings, set Mini App URL in BotFather, make bot admin of @teslaiio (blocked: bot)
 - [x] Free Starter Node, 10x mining, instant referral bonus, ads before rewards, calmer UI
+- [ ] Extra-clean Vela styling across every page + animated glass bottom navigation
+- [ ] FinanceEmoji /start artwork and caption + published Mini App URL

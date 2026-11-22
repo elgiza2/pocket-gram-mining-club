@@ -16,9 +16,53 @@ interface TgUpdate {
   my_chat_member?: { chat: { id: number; type: string }; new_chat_member: { status: string } };
 }
 
+type CaptionEntity = {
+  type: "bold" | "custom_emoji";
+  offset: number;
+  length: number;
+  custom_emoji_id?: string;
+};
+
+const FINANCE_EMOJI = {
+  welcome: ["⭐", "5267500801240092311"],
+  mine: ["⛏", "5197371802136892976"],
+  coin: ["🪙", "5377505475015235101"],
+  boost: ["🚀", "5195033767969839232"],
+  earn: ["💰", "5287231198098117669"],
+  wallet: ["💳", "5445353829304387411"],
+} as const;
+
+/** Builds Telegram's UTF-16 entity offsets for the FinanceEmoji custom icons. */
+export function welcomeCaption(firstName: string) {
+  const heading = `${FINANCE_EMOJI.welcome[0]} Welcome to TALON, ${firstName.trim() || "miner"}`;
+  let caption = heading;
+  const entities: CaptionEntity[] = [
+    { type: "custom_emoji", offset: 0, length: FINANCE_EMOJI.welcome[0].length, custom_emoji_id: FINANCE_EMOJI.welcome[1] },
+    { type: "bold", offset: 0, length: heading.length },
+  ];
+  const lines = [
+    [...FINANCE_EMOJI.mine, "Mine TALON every second"],
+    [...FINANCE_EMOJI.coin, "Free Starter Node included"],
+    [...FINANCE_EMOJI.boost, "Boost up to 3× with Turbo"],
+    [...FINANCE_EMOJI.earn, "Earn 15% from every friend"],
+    [...FINANCE_EMOJI.wallet, "Withdraw to your TON wallet"],
+  ] as const;
+  for (const [emoji, id, text] of lines) {
+    caption += `\n${caption === heading ? "\n" : ""}${emoji} ${text}`;
+    const offset = caption.length - emoji.length - text.length - 1;
+    entities.push(
+      { type: "custom_emoji", offset, length: emoji.length, custom_emoji_id: id },
+      { type: "bold", offset, length: emoji.length + text.length + 1 },
+    );
+  }
+  caption += "\n\nYour server is already mining. Tap Start mining.";
+  const actionOffset = caption.lastIndexOf("Start mining");
+  entities.push({ type: "bold", offset: actionOffset, length: "Start mining".length });
+  return { caption, entities };
+}
+
 export async function welcome(chatId: number, firstName: string, appUrl: string) {
   const bot = await getBot();
-  const name = escapeHtml(firstName || "miner");
   const invite = `https://t.me/${bot.username}?startapp=r${chatId}`;
   const settings = await getSettings();
   const buttons: Btn[][] = [
@@ -35,23 +79,21 @@ export async function welcome(chatId: number, firstName: string, appUrl: string)
       },
     ],
   ];
-  const caption =
-    `<b>Welcome to TALON, ${name}</b>\n\n` +
-    `<b>⛏ Mine TALON every second</b>\n` +
-    `<b>⚡ Boost up to 3× with Turbo</b>\n` +
-    `<b>👥 Earn 15% from every friend</b>\n` +
-    `<b>💎 Withdraw to your TON wallet</b>\n\n` +
-    `Your first server is waiting. Tap <b>Start mining</b>.`;
+  const { caption, entities } = welcomeCaption(firstName);
   try {
     await tgApi("sendPhoto", {
       chat_id: chatId,
       photo: `${appUrl}/game/welcome.jpg`,
       caption,
-      parse_mode: "HTML",
+      caption_entities: entities,
       reply_markup: keyboard(buttons),
     });
   } catch {
-    await tgApi("sendMessage", { chat_id: chatId, text: caption, parse_mode: "HTML", reply_markup: keyboard(buttons) });
+    try {
+      await tgApi("sendPhoto", { chat_id: chatId, photo: `${appUrl}/game/welcome.jpg`, caption, reply_markup: keyboard(buttons) });
+    } catch {
+      await tgApi("sendMessage", { chat_id: chatId, text: caption, reply_markup: keyboard(buttons) });
+    }
   }
 }
 

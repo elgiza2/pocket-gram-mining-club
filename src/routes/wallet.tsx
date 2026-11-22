@@ -130,7 +130,7 @@ function WalletPage() {
           <Coin className="size-9" />
           <div className="eyebrow">Balance</div>
         </div>
-        <div className="display num mt-2 text-[52px]">{fmtTalon(me.balance, 5)}</div>
+        <div className="display num mt-2 text-[46px]">{fmtTalon(me.balance, 5)}</div>
         <div className="mt-1 text-[13px] font-bold text-ink-soft">
           Mined {fmtTalon(me.minedTotal, 4)} · From friends {fmtTalon(me.refEarned, 4)}
         </div>

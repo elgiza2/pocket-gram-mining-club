@@ -97,7 +97,7 @@ function TasksPage() {
         <div className="flex items-start justify-between">
           <div>
             <div className="eyebrow">Ads today</div>
-            <div className="display num mt-1 text-[64px]">{s.me.adsToday}</div>
+            <div className="display num mt-1 text-[52px]">{s.me.adsToday}</div>
             {next && (
               <div className="text-[13px] font-bold text-ink-soft">
                 Next reward at {next.target} · +{fmtTalon(next.reward, 4)}

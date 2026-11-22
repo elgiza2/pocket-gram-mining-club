@@ -90,7 +90,7 @@ export function Progress({ value, className, tone = "ink" }: { value: number; cl
 export function SectionTitle({ title, action, className }: { title: string; action?: ReactNode; className?: string }) {
   return (
     <div className={cn("mb-3 mt-7 flex items-end justify-between px-1", className)}>
-      <h2 className="text-[22px] font-extrabold tracking-[-0.04em]">{title}</h2>
+      <h2 className="text-[21px] font-semibold tracking-[-0.035em]">{title}</h2>
       {action}
     </div>
   );

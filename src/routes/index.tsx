@@ -101,7 +101,7 @@ function MinePage() {
             </Pill>
           </div>
 
-          <h1 className="display relative z-10 mt-5 text-[48px]">
+          <h1 className="display relative z-10 mt-5 text-[46px]">
             Mine
             <br />
             <span className="inline-flex items-center gap-2">

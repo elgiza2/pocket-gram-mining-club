@@ -17,24 +17,37 @@ const TABS = [
 
 export function BottomNav() {
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const activeIndex = Math.max(
+    0,
+    TABS.findIndex((t) => (t.to === "/" ? path === "/" : path.startsWith(t.to))),
+  );
   return (
-    <nav className="safe-bottom pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4">
-      <div className="glass-strong pointer-events-auto mb-2 flex w-full max-w-[420px] items-center justify-between rounded-full p-1.5">
-        {TABS.map((t) => {
-          const active = t.to === "/" ? path === "/" : path.startsWith(t.to);
+    <nav aria-label="Main navigation" className="safe-bottom pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4">
+      <div className="glass-strong pointer-events-auto relative mb-2 flex w-full max-w-[420px] items-center rounded-[28px] p-1.5">
+        <div
+          aria-hidden
+          className="absolute bottom-1.5 left-1.5 top-1.5 rounded-full bg-ink shadow-ink transition-transform duration-500 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)]"
+          style={{ width: "calc((100% - 12px) / 5)", transform: `translateX(${activeIndex * 100}%)` }}
+        />
+        {TABS.map((t, index) => {
+          const active = index === activeIndex;
           const Icon = t.icon;
           return (
             <Link
               key={t.to}
               to={t.to}
+              aria-current={active ? "page" : undefined}
               onClick={() => haptic.select()}
               className={cn(
-                "press flex h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-bold tracking-tight",
-                active ? "bg-ink text-cream shadow-ink" : "text-ink-soft",
+                "press relative z-10 flex h-14 flex-1 flex-col items-center justify-center gap-1 rounded-full text-[10px] font-semibold tracking-tight transition-colors duration-300",
+                active ? "text-cream" : "text-ink-soft",
               )}
             >
-              <Icon className="size-[19px]" strokeWidth={2.4} />
-              {t.label}
+              <Icon
+                className={cn("size-5 transition-transform duration-500 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)]", active && "-translate-y-0.5 scale-110")}
+                strokeWidth={active ? 2.35 : 1.9}
+              />
+              <span>{t.label}</span>
             </Link>
           );
         })}
@@ -47,8 +60,8 @@ export function TopBar() {
   const { data } = useGame();
   const me = data?.me;
   return (
-    <div className="safe-top sticky top-0 z-30 -mx-4 mb-2 px-4 pb-2">
-      <div className="flex items-center justify-between gap-3">
+    <div className="safe-top sticky top-0 z-30 -mx-4 mb-3 px-3 pb-2">
+      <div className="glass-strong flex items-center justify-between gap-3 rounded-[26px] p-2">
         <div className="flex min-w-0 items-center gap-2.5">
           <div className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-ink text-sm font-extrabold text-cream shadow-ink">
             {me?.photo ? <img src={me.photo} alt="" className="size-full object-cover" /> : (me?.name?.[0] ?? "T")}
