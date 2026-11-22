@@ -1442,6 +1442,50 @@ export type Database = {
         }
         Relationships: []
       }
+      tln_contest_rewards: {
+        Row: {
+          contest_day: string
+          created_at: string
+          id: string
+          invites: number
+          notified_at: string | null
+          rank: number
+          reward: number
+          tg_id: number
+          updated_at: string
+        }
+        Insert: {
+          contest_day: string
+          created_at?: string
+          id?: string
+          invites: number
+          notified_at?: string | null
+          rank: number
+          reward: number
+          tg_id: number
+          updated_at?: string
+        }
+        Update: {
+          contest_day?: string
+          created_at?: string
+          id?: string
+          invites?: number
+          notified_at?: string | null
+          rank?: number
+          reward?: number
+          tg_id?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tln_contest_rewards_tg_id_fkey"
+            columns: ["tg_id"]
+            isOneToOne: false
+            referencedRelation: "tln_players"
+            referencedColumns: ["tg_id"]
+          },
+        ]
+      }
       tln_crew: {
         Row: {
           bonus: number
@@ -2188,6 +2232,14 @@ export type Database = {
       tln_claim: { Args: { _tg: number }; Returns: Json }
       tln_claim_gift: { Args: { _gift: string; _tg: number }; Returns: Json }
       tln_claim_task: { Args: { _task: string; _tg: number }; Returns: Json }
+      tln_contest_board: {
+        Args: { _day: string }
+        Returns: {
+          invites: number
+          player_id: number
+          rank: number
+        }[]
+      }
       tln_credit: {
         Args: { _amt: number; _reason: string; _ref?: string; _tg: number }
         Returns: undefined
@@ -2233,6 +2285,7 @@ export type Database = {
         Returns: Json
       }
       tln_select_crew: { Args: { _crew: string; _tg: number }; Returns: Json }
+      tln_settle_referral_contest: { Args: { _day: string }; Returns: number }
       tln_stats: { Args: never; Returns: Json }
       tln_today: { Args: never; Returns: string }
     }
