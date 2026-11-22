@@ -4,7 +4,7 @@ import { Check, Loader2, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { Drawer, DrawerContent, DrawerTitle, DrawerDescription } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
-import { checkPayment, startPayment } from "@/lib/game.functions";
+import { checkPayment, saveConnectedWallet, startPayment } from "@/lib/game.functions";
 import { fmtGram } from "@/lib/game/format";
 import type { GameState, PaymentIntent, PaymentKind } from "@/lib/game/types";
 import { STATE_KEY } from "@/lib/game/use-game";
@@ -106,7 +106,8 @@ export function PaymentProvider({ children }: { children: ReactNode }) {
     setStatus("sending");
     try {
       const s = qc.getQueryData<GameState>(STATE_KEY);
-      await payWithTonConnect(intent, s?.settings.botUsername ?? null);
+      const address = await payWithTonConnect(intent, s?.settings.botUsername ?? null);
+      await saveConnectedWallet({ data: { address } }).catch(() => null);
       toast("Sent! Confirming on-chain…");
       startPolling();
     } catch (e) {

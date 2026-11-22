@@ -137,7 +137,7 @@ function RootComponent() {
           </GameGate>
         )}
       </PaymentProvider>
-      <Toaster position="top-center" richColors={false} />
+      <Toaster position="bottom-center" offset="92px" mobileOffset="92px" richColors={false} />
     </QueryClientProvider>
   );
 }

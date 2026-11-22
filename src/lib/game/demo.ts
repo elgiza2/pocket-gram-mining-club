@@ -39,7 +39,7 @@ export function demoState(c: DemoCatalog): GameState {
       streak: 3,
       checkedInToday: false,
       communityJoined: false,
-      wallet: null,
+      wallet: "UQAp1QxnLJ2z44IooUovvtVShw7hJBEdxCRV3RlbCYC3D8qj",
     },
     servers: c.servers,
     owned: [

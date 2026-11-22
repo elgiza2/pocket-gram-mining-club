@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { tgAuth } from "./tg-middleware";
 import type { GameState, PaymentIntent } from "./game/types";
+import { isTonAddress } from "./game/wallet";
 
 type RpcScalar = string | number | boolean | null | undefined;
 type RpcResult = { ok: boolean; error?: string | undefined; amount?: number | undefined; wait?: number | undefined; [k: string]: RpcScalar };
@@ -160,13 +161,24 @@ export const checkPayment = createServerFn({ method: "POST" })
     return { status: after?.status as "paid" | "pending" | "expired" };
   });
 
+export const saveConnectedWallet = createServerFn({ method: "POST" })
+  .middleware([tgAuth])
+  .inputValidator((d: unknown) =>
+    z.object({ address: z.string().trim().refine(isTonAddress, "Invalid TON wallet address") }).parse(d),
+  )
+  .handler(async ({ context, data }) => {
+    const { db } = await import("./db.server");
+    const { error } = await db().from("tln_players").update({ wallet: data.address }).eq("tg_id", context.tg.id);
+    if (error) throw new Error("Couldn't save the connected wallet");
+    return { address: data.address };
+  });
+
 export const requestWithdraw = createServerFn({ method: "POST" })
   .middleware([tgAuth])
   .inputValidator((d: unknown) =>
     z
       .object({
         amount: z.number().positive().max(1_000_000),
-        address: z.string().regex(/^(?:[EUk0][Qf][A-Za-z0-9_-]{46}|-?\d:[a-fA-F0-9]{64})$/, "Enter a valid TON address"),
         feePaymentId: z.string().uuid(),
       })
       .parse(d),
@@ -174,17 +186,18 @@ export const requestWithdraw = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { rpc, db } = await import("./db.server");
     const { notifyAdmins } = await import("./payments.server");
+    const { data: p } = await db().from("tln_players").select("username, first_name, wallet").eq("tg_id", context.tg.id).single();
+    if (!p?.wallet || !isTonAddress(p.wallet)) throw new Error("Connect your TON wallet first");
     const r = unwrap(
       await rpc<RpcResult>("tln_request_withdraw", {
         _tg: context.tg.id,
         _amount: data.amount,
-        _address: data.address,
+        _address: p.wallet,
         _fee: data.feePaymentId,
       }),
     );
-    const { data: p } = await db().from("tln_players").select("username, first_name").eq("tg_id", context.tg.id).single();
     await notifyAdmins(
-      `💸 <b>Withdrawal request</b>\n\n<b>${data.amount} TALON</b> by ${p?.username ? "@" + p.username : (p?.first_name ?? context.tg.id)}\nTo: <code>${data.address}</code>\n\nReview it in /101`,
+      `💸 <b>Withdrawal request</b>\n\n<b>${data.amount} TALON</b> by ${p.username ? "@" + p.username : (p.first_name ?? context.tg.id)}\nTo: <code>${p.wallet}</code>\n\nReview it in /101`,
     ).catch(() => undefined);
     return r;
   });

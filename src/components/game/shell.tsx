@@ -2,6 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { fmtTalon } from "@/lib/game/format";
+import { COIN_IMAGE } from "@/lib/game/catalog";
 import { haptic } from "@/lib/telegram-webapp";
 import { useGame } from "@/lib/game/use-game";
 import { Coin, TintedObject } from "./ui";
@@ -98,7 +99,7 @@ export function Splash({ error }: { error?: string }) {
   return (
     <div className="app-bg grid min-h-[100dvh] place-items-center px-8 text-center">
       <div className="animate-rise">
-        <img src="/game/talon-coin.webp" alt="" className="mx-auto size-28 object-contain" />
+        <img src={COIN_IMAGE} alt="" className="mx-auto size-28 object-contain" />
         <div className="display mt-6 text-[52px]">TALON</div>
         <p className="mt-2 text-[15px] font-semibold text-muted-foreground">{error ?? "Warming up your servers…"}</p>
       </div>

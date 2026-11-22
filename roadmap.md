@@ -21,3 +21,6 @@
 - [x] Wallet-connect automatic payments only (remove Tonkeeper/manual payment UI)
 - [x] Daily referral contest with rewards for the top 10
 - [x] TALON token link and live price on the Mine page
+- [x] Redesign withdrawal steps and auto-fill the address from the connected TON wallet
+- [x] Move toast notifications away from the header to above the bottom navigation
+- [x] Use the uploaded official TALON coin icon throughout the app and favicon

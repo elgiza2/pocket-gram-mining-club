@@ -4,6 +4,7 @@ import { flashPrice, multiplier, pendingAmount, withdrawChecks } from "@/lib/gam
 import { commentPayload } from "@/lib/game/ton-payload";
 import { dueSlots } from "@/lib/jobs.server";
 import { dataCheckString, parseRef, verifyInitData } from "@/lib/game/initdata";
+import { isTonAddress } from "@/lib/game/wallet";
 
 const H = 3_600_000;
 
@@ -67,6 +68,16 @@ describe("schedule", () => {
     const all = [...keys];
     expect(all.filter((k) => k.includes(":n:"))).toHaveLength(5);
     expect(all.filter((k) => k.includes(":p:"))).toHaveLength(3);
+  });
+});
+
+describe("connected wallet addresses", () => {
+  it("accepts the user-friendly TON address returned by TON Connect", () => {
+    expect(isTonAddress("UQAp1QxnLJ2z44IooUovvtVShw7hJBEdxCRV3RlbCYC3D8qj")).toBe(true);
+  });
+  it("accepts a raw TON address and rejects a malformed address", () => {
+    expect(isTonAddress(`0:${"a".repeat(64)}`)).toBe(true);
+    expect(isTonAddress("UQinvalid")).toBe(false);
   });
 });
 
