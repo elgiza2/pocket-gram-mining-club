@@ -1,0 +1,16 @@
+name: TALON scheduler
+# Drives daily reminders, gifts, channel posts and payment checks.
+# Set the repository variable TALON_URL to your published address once the app is live.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch: {}
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Run scheduler tick
+        run: |
+          URL="${{ vars.TALON_URL || 'https://project--3dd37559-4434-445c-bac2-458fe3aedd35-dev.lovable.app' }}"
+          curl -fsS --max-time 150 "$URL/api/public/cron" || echo "tick failed"

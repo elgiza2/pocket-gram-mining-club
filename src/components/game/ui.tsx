@@ -12,10 +12,10 @@ export function TintedObject({
   natural = false,
 }: {
   src: string;
-  tint?: string;
-  className?: string;
-  alt?: string;
-  natural?: boolean;
+  tint?: string | undefined;
+  className?: string | undefined;
+  alt?: string | undefined;
+  natural?: boolean | undefined;
 }) {
   if (natural) return <img src={src} alt={alt} className={cn("object-contain", className)} draggable={false} />;
   return (
@@ -28,7 +28,7 @@ export function TintedObject({
   );
 }
 
-export function Coin({ className }: { className?: string }) {
+export function Coin({ className }: { className?: string | undefined }) {
   return <img src={COIN_IMAGE} alt="TALON" className={cn("inline-block size-5 object-contain", className)} draggable={false} />;
 }
 

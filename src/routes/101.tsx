@@ -305,7 +305,10 @@ function Tasks() {
 
   const upload = async (file: File) => {
     if (!edit) return;
-    if (file.size > 2_500_000) return toast.error("Image must be under 2.5 MB");
+    if (file.size > 2_500_000) {
+      toast.error("Image must be under 2.5 MB");
+      return;
+    }
     setUploading(true);
     try {
       const buf = new Uint8Array(await file.arrayBuffer());

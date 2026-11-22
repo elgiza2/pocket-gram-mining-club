@@ -28,3 +28,14 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules (TALON)
+
+- Game tables use the `tln_` prefix: this Supabase project also hosts other apps' tables (`talon_*`, mail tables), so never touch those.
+- All `tln_*` access is server-only through the service role with no RLS policies; players are Telegram users, not Supabase Auth users.
+- Every balance change goes through the plpgsql `tln_*` functions (claim, ad view, task, payment, withdraw) so concurrent calls stay atomic; client math in `src/lib/game/economy.ts` only mirrors them for display.
+- Server functions authenticate with `tgAuth` (`src/lib/tg-middleware.ts`), which verifies Telegram initData with Telegram's Ed25519 key; never trust a client-sent user id.
+- Browser-only helpers must not use the `.client.ts` suffix (import protection blocks them from SSR); keep them SSR-safe instead.
+- Scheduling has no pg_cron: `/api/public/cron` is an idempotent tick driven by the GitHub Actions workflow, the bot webhook and the admin "Run scheduler" button; broadcast batches claim their cursor optimistically so ticks never double-send.
+- Economy numbers live in the `tln_config` row `economy` (editable in /101); code defaults in `src/lib/game/catalog.ts` must match the seeded values.
+- GRAM payments are matched on-chain by a unique memo comment via tonapi; never mark a payment paid without a matching transaction hash.

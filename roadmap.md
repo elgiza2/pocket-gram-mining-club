@@ -1,15 +1,16 @@
 # Roadmap — TALON mining game
 
-- [ ] Inspect imported repo (done in /tmp) and rebuild from scratch with new design
-- [ ] Database (tln_* tables, atomic game functions)
-- [ ] Telegram auth (signed init data) + player bootstrap + referrals
-- [ ] Mine home (cycling hero, live counter, claim, ad turbo)
-- [ ] Servers (90 with images) + crew characters + boosts shop
-- [ ] Tasks (ads ladder up to 1000/day, invites ladder, community, admin tasks)
-- [ ] Friends page (multi-level commission, milestones, leaderboard)
-- [ ] Wallet / withdraw (min 1 TALON, 0.05 GRAM fee, community, 1 ref or 25 ads)
-- [ ] GRAM payments (TON Connect + manual memo) with on-chain verification
-- [ ] Admin /101 (stats, withdrawals, payments, tasks CRUD, task admins, gifts, settings)
-- [ ] Bot webhook (/start, gifts claim, /101), daily notifications, daily channel posts with AI image
-- [ ] Scheduler tick endpoint + setup (needs external scheduler)
-- [ ] Connect Telegram bot (blocked: user sends token later)
+- [x] Rebuild from scratch with the new warm pastel glass design
+- [x] Database (tln_* tables, atomic game functions)
+- [x] Telegram sign-in + player bootstrap + referrals
+- [x] Mine home (cycling hero, live counter, claim, ad turbo, check-in, flash deal)
+- [x] Servers (90 with images) + crew characters + storage upgrades
+- [x] Quests (ads ladder up to 1000/day, invites ladder, community, admin tasks)
+- [x] Friends page (2-level rewards, milestones, leaderboard)
+- [x] Wallet / withdraw (min 1 TALON, 0.05 GRAM fee, community, 1 ref or 25 ads)
+- [x] GRAM payments (wallet connect + manual memo) with on-chain verification
+- [x] Admin /101 (stats, withdrawals, payments, tasks CRUD, task admins, gifts, settings)
+- [x] Bot: /start, gift claim, /101, daily notifications, daily channel posts with AI image
+- [x] Scheduler tick + GitHub Actions trigger
+- [ ] Connect Telegram bot (blocked: bot token from user)
+- [ ] Link bot from /101 → Settings, set Mini App URL in BotFather, make bot admin of @teslaiio (blocked: bot)
