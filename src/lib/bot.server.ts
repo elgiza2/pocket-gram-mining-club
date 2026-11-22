@@ -1,0 +1,139 @@
+import { db, getSettings, rpc } from "./db.server";
+import { fmtTalon } from "./game/format";
+import { adminRole, ensurePlayer } from "./game.server";
+import { escapeHtml, getBot, keyboard, tgApi, type Btn } from "./telegram.server";
+
+interface TgMessage {
+  message_id: number;
+  chat: { id: number; type: string };
+  from?: { id: number; first_name?: string; last_name?: string; username?: string; language_code?: string };
+  text?: string;
+}
+interface TgUpdate {
+  update_id: number;
+  message?: TgMessage;
+  callback_query?: { id: string; from: { id: number; first_name?: string; username?: string }; data?: string; message?: TgMessage };
+  my_chat_member?: { chat: { id: number; type: string }; new_chat_member: { status: string } };
+}
+
+export async function welcome(chatId: number, firstName: string, appUrl: string) {
+  const bot = await getBot();
+  const name = escapeHtml(firstName || "miner");
+  const invite = `https://t.me/${bot.username}?startapp=r${chatId}`;
+  const settings = await getSettings();
+  const buttons: Btn[][] = [
+    [{ text: "⛏ Start mining", web_app: { url: `${appUrl}/` }, style: "success" }],
+    [
+      { text: "🎁 Daily quests", web_app: { url: `${appUrl}/tasks` }, style: "primary" },
+      { text: "👥 Invite & earn", web_app: { url: `${appUrl}/friends` }, style: "primary" },
+    ],
+    [
+      { text: "📣 Community", url: settings.community_url },
+      {
+        text: "🔗 Share link",
+        url: `https://t.me/share/url?url=${encodeURIComponent(invite)}&text=${encodeURIComponent("⛏ Mine TALON with me — free server inside!")}`,
+      },
+    ],
+  ];
+  const caption =
+    `<b>Welcome to TALON, ${name}</b>\n\n` +
+    `<b>⛏ Mine TALON every second</b>\n` +
+    `<b>⚡ Boost up to 3× with Turbo</b>\n` +
+    `<b>👥 Earn 15% from every friend</b>\n` +
+    `<b>💎 Withdraw to your TON wallet</b>\n\n` +
+    `Your first server is waiting. Tap <b>Start mining</b>.`;
+  try {
+    await tgApi("sendPhoto", {
+      chat_id: chatId,
+      photo: `${appUrl}/game/welcome.jpg`,
+      caption,
+      parse_mode: "HTML",
+      reply_markup: keyboard(buttons),
+    });
+  } catch {
+    await tgApi("sendMessage", { chat_id: chatId, text: caption, parse_mode: "HTML", reply_markup: keyboard(buttons) });
+  }
+}
+
+export async function handleUpdate(update: TgUpdate, appUrl: string) {
+  if (update.my_chat_member && update.my_chat_member.chat.type === "private") {
+    const blocked = ["kicked", "left"].includes(update.my_chat_member.new_chat_member.status);
+    await db().from("tln_players").update({ bot_blocked: blocked }).eq("tg_id", update.my_chat_member.chat.id);
+    return;
+  }
+
+  const cq = update.callback_query;
+  if (cq?.data?.startsWith("gift:")) {
+    const giftId = cq.data.slice(5);
+    const res = await rpc<{ ok: boolean; amount?: number; error?: string }>("tln_claim_gift", { _gift: giftId, _tg: cq.from.id });
+    const text = res.ok
+      ? `🎉 +${fmtTalon(Number(res.amount), 4)} TALON added to your balance!`
+      : res.error === "already"
+        ? "You already claimed this gift."
+        : res.error === "expired"
+          ? "This gift has expired."
+          : res.error === "no_player"
+            ? "Open TALON first, then tap again."
+            : "Couldn't claim this gift.";
+    await tgApi("answerCallbackQuery", { callback_query_id: cq.id, text, show_alert: true });
+    if (res.ok && cq.message) {
+      await tgApi("editMessageReplyMarkup", {
+        chat_id: cq.message.chat.id,
+        message_id: cq.message.message_id,
+        reply_markup: keyboard([[{ text: "✅ Gift claimed — open TALON", web_app: { url: `${appUrl}/` }, style: "success" }]]),
+      }).catch(() => undefined);
+    }
+    return;
+  }
+  if (cq) {
+    await tgApi("answerCallbackQuery", { callback_query_id: cq.id }).catch(() => undefined);
+    return;
+  }
+
+  const msg = update.message;
+  if (!msg?.text || !msg.from || msg.chat.type !== "private") return;
+  const text = msg.text.trim();
+  const from = msg.from;
+
+  if (text.startsWith("/start")) {
+    const payload = text.split(/\s+/)[1] ?? null;
+    const reg = await ensurePlayer(
+      { id: from.id, first_name: from.first_name, last_name: from.last_name, username: from.username, language_code: from.language_code },
+      payload,
+    );
+    await welcome(msg.chat.id, from.first_name ?? "", appUrl);
+    if (reg.is_new && reg.referrer_id) {
+      await tgApi("sendMessage", {
+        chat_id: reg.referrer_id,
+        text: `🎉 <b>${escapeHtml(from.first_name ?? "A friend")} joined with your link!</b>\n\nOnce they watch 10 ads they're verified and you get your bonus — plus 15% of their mining forever.`,
+        parse_mode: "HTML",
+      }).catch(() => undefined);
+    }
+    return;
+  }
+
+  if (text === "/101") {
+    const role = await adminRole(from.username);
+    if (!role) return;
+    await tgApi("sendMessage", {
+      chat_id: msg.chat.id,
+      text: `🛠 <b>TALON control room</b>\n\nRole: <b>${role === "owner" ? "Owner" : "Tasks manager"}</b>`,
+      parse_mode: "HTML",
+      reply_markup: keyboard([[{ text: "Open admin panel", web_app: { url: `${appUrl}/101` }, style: "primary" }]]),
+    });
+    return;
+  }
+
+  if (text === "/balance") {
+    const { data: p } = await db().from("tln_players").select("balance").eq("tg_id", from.id).maybeSingle();
+    await tgApi("sendMessage", {
+      chat_id: msg.chat.id,
+      text: `💰 <b>Balance:</b> ${fmtTalon(Number(p?.balance ?? 0), 6)} TALON`,
+      parse_mode: "HTML",
+      reply_markup: keyboard([[{ text: "⛏ Open TALON", web_app: { url: `${appUrl}/` }, style: "success" }]]),
+    });
+    return;
+  }
+
+  await welcome(msg.chat.id, from.first_name ?? "", appUrl);
+}
