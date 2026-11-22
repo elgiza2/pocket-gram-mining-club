@@ -1403,6 +1403,643 @@ export type Database = {
           },
         ]
       }
+      tln_admins: {
+        Row: {
+          added_by: string | null
+          created_at: string
+          role: string
+          username: string
+        }
+        Insert: {
+          added_by?: string | null
+          created_at?: string
+          role?: string
+          username: string
+        }
+        Update: {
+          added_by?: string | null
+          created_at?: string
+          role?: string
+          username?: string
+        }
+        Relationships: []
+      }
+      tln_config: {
+        Row: {
+          key: string
+          updated_at: string
+          value: Json
+        }
+        Insert: {
+          key: string
+          updated_at?: string
+          value: Json
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: Json
+        }
+        Relationships: []
+      }
+      tln_crew: {
+        Row: {
+          bonus: number
+          id: string
+          image: string
+          name: string
+          price_gram: number | null
+          sort: number
+          tagline: string
+          target: number | null
+          unlock: string
+        }
+        Insert: {
+          bonus?: number
+          id: string
+          image: string
+          name: string
+          price_gram?: number | null
+          sort?: number
+          tagline?: string
+          target?: number | null
+          unlock?: string
+        }
+        Update: {
+          bonus?: number
+          id?: string
+          image?: string
+          name?: string
+          price_gram?: number | null
+          sort?: number
+          tagline?: string
+          target?: number | null
+          unlock?: string
+        }
+        Relationships: []
+      }
+      tln_gift_claims: {
+        Row: {
+          claimed_at: string
+          gift_id: string
+          tg_id: number
+        }
+        Insert: {
+          claimed_at?: string
+          gift_id: string
+          tg_id: number
+        }
+        Update: {
+          claimed_at?: string
+          gift_id?: string
+          tg_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tln_gift_claims_gift_id_fkey"
+            columns: ["gift_id"]
+            isOneToOne: false
+            referencedRelation: "tln_gifts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tln_gift_claims_tg_id_fkey"
+            columns: ["tg_id"]
+            isOneToOne: false
+            referencedRelation: "tln_players"
+            referencedColumns: ["tg_id"]
+          },
+        ]
+      }
+      tln_gifts: {
+        Row: {
+          amount: number
+          claims: number
+          created_at: string
+          expires_at: string
+          id: string
+          title: string
+        }
+        Insert: {
+          amount: number
+          claims?: number
+          created_at?: string
+          expires_at: string
+          id?: string
+          title: string
+        }
+        Update: {
+          amount?: number
+          claims?: number
+          created_at?: string
+          expires_at?: string
+          id?: string
+          title?: string
+        }
+        Relationships: []
+      }
+      tln_jobs: {
+        Row: {
+          created_at: string
+          cursor: number
+          error: string | null
+          failed: number
+          finished_at: string | null
+          id: string
+          kind: string
+          payload: Json
+          sent: number
+          slot_key: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          cursor?: number
+          error?: string | null
+          failed?: number
+          finished_at?: string | null
+          id?: string
+          kind: string
+          payload?: Json
+          sent?: number
+          slot_key: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          cursor?: number
+          error?: string | null
+          failed?: number
+          finished_at?: string | null
+          id?: string
+          kind?: string
+          payload?: Json
+          sent?: number
+          slot_key?: string
+          status?: string
+        }
+        Relationships: []
+      }
+      tln_ledger: {
+        Row: {
+          amount: number
+          created_at: string
+          id: number
+          reason: string
+          ref: string | null
+          tg_id: number
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: number
+          reason: string
+          ref?: string | null
+          tg_id: number
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: number
+          reason?: string
+          ref?: string | null
+          tg_id?: number
+        }
+        Relationships: []
+      }
+      tln_owned_crew: {
+        Row: {
+          acquired_at: string
+          crew_id: string
+          tg_id: number
+        }
+        Insert: {
+          acquired_at?: string
+          crew_id: string
+          tg_id: number
+        }
+        Update: {
+          acquired_at?: string
+          crew_id?: string
+          tg_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tln_owned_crew_crew_id_fkey"
+            columns: ["crew_id"]
+            isOneToOne: false
+            referencedRelation: "tln_crew"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tln_owned_crew_tg_id_fkey"
+            columns: ["tg_id"]
+            isOneToOne: false
+            referencedRelation: "tln_players"
+            referencedColumns: ["tg_id"]
+          },
+        ]
+      }
+      tln_owned_servers: {
+        Row: {
+          acquired_at: string
+          expires_at: string | null
+          id: string
+          server_id: number
+          source: string
+          tg_id: number
+        }
+        Insert: {
+          acquired_at?: string
+          expires_at?: string | null
+          id?: string
+          server_id: number
+          source?: string
+          tg_id: number
+        }
+        Update: {
+          acquired_at?: string
+          expires_at?: string | null
+          id?: string
+          server_id?: number
+          source?: string
+          tg_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tln_owned_servers_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
+            referencedRelation: "tln_servers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tln_owned_servers_tg_id_fkey"
+            columns: ["tg_id"]
+            isOneToOne: false
+            referencedRelation: "tln_players"
+            referencedColumns: ["tg_id"]
+          },
+        ]
+      }
+      tln_payments: {
+        Row: {
+          amount_gram: number
+          created_at: string
+          id: string
+          item: string | null
+          kind: string
+          memo: string
+          notified: boolean
+          paid_at: string | null
+          sender: string | null
+          status: string
+          tg_id: number
+          tx_hash: string | null
+        }
+        Insert: {
+          amount_gram: number
+          created_at?: string
+          id?: string
+          item?: string | null
+          kind: string
+          memo: string
+          notified?: boolean
+          paid_at?: string | null
+          sender?: string | null
+          status?: string
+          tg_id: number
+          tx_hash?: string | null
+        }
+        Update: {
+          amount_gram?: number
+          created_at?: string
+          id?: string
+          item?: string | null
+          kind?: string
+          memo?: string
+          notified?: boolean
+          paid_at?: string | null
+          sender?: string | null
+          status?: string
+          tg_id?: number
+          tx_hash?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tln_payments_tg_id_fkey"
+            columns: ["tg_id"]
+            isOneToOne: false
+            referencedRelation: "tln_players"
+            referencedColumns: ["tg_id"]
+          },
+        ]
+      }
+      tln_players: {
+        Row: {
+          active_invites: number
+          ads_day: string
+          ads_today: number
+          ads_total: number
+          balance: number
+          banned: boolean
+          bot_blocked: boolean
+          community_joined: boolean
+          created_at: string
+          crew_id: string
+          first_name: string | null
+          gram_spent: number
+          invites: number
+          lang: string | null
+          last_ad_at: string | null
+          last_checkin: string | null
+          last_claim_at: string
+          last_name: string | null
+          last_seen_at: string
+          mined_total: number
+          pass_until: string | null
+          photo_url: string | null
+          ref_activated: boolean
+          ref_earned: number
+          referrer_id: number | null
+          storage_hours: number
+          streak: number
+          tg_id: number
+          turbo_stacks: number
+          turbo_until: string | null
+          username: string | null
+          wallet: string | null
+        }
+        Insert: {
+          active_invites?: number
+          ads_day?: string
+          ads_today?: number
+          ads_total?: number
+          balance?: number
+          banned?: boolean
+          bot_blocked?: boolean
+          community_joined?: boolean
+          created_at?: string
+          crew_id?: string
+          first_name?: string | null
+          gram_spent?: number
+          invites?: number
+          lang?: string | null
+          last_ad_at?: string | null
+          last_checkin?: string | null
+          last_claim_at?: string
+          last_name?: string | null
+          last_seen_at?: string
+          mined_total?: number
+          pass_until?: string | null
+          photo_url?: string | null
+          ref_activated?: boolean
+          ref_earned?: number
+          referrer_id?: number | null
+          storage_hours?: number
+          streak?: number
+          tg_id: number
+          turbo_stacks?: number
+          turbo_until?: string | null
+          username?: string | null
+          wallet?: string | null
+        }
+        Update: {
+          active_invites?: number
+          ads_day?: string
+          ads_today?: number
+          ads_total?: number
+          balance?: number
+          banned?: boolean
+          bot_blocked?: boolean
+          community_joined?: boolean
+          created_at?: string
+          crew_id?: string
+          first_name?: string | null
+          gram_spent?: number
+          invites?: number
+          lang?: string | null
+          last_ad_at?: string | null
+          last_checkin?: string | null
+          last_claim_at?: string
+          last_name?: string | null
+          last_seen_at?: string
+          mined_total?: number
+          pass_until?: string | null
+          photo_url?: string | null
+          ref_activated?: boolean
+          ref_earned?: number
+          referrer_id?: number | null
+          storage_hours?: number
+          streak?: number
+          tg_id?: number
+          turbo_stacks?: number
+          turbo_until?: string | null
+          username?: string | null
+          wallet?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tln_players_referrer_id_fkey"
+            columns: ["referrer_id"]
+            isOneToOne: false
+            referencedRelation: "tln_players"
+            referencedColumns: ["tg_id"]
+          },
+        ]
+      }
+      tln_servers: {
+        Row: {
+          active: boolean
+          duration_days: number | null
+          family: number
+          id: number
+          level: number
+          name: string
+          price_gram: number | null
+          rate_per_hour: number
+          tint: string
+          unlock: string
+          unlock_target: number | null
+        }
+        Insert: {
+          active?: boolean
+          duration_days?: number | null
+          family: number
+          id: number
+          level: number
+          name: string
+          price_gram?: number | null
+          rate_per_hour: number
+          tint: string
+          unlock?: string
+          unlock_target?: number | null
+        }
+        Update: {
+          active?: boolean
+          duration_days?: number | null
+          family?: number
+          id?: number
+          level?: number
+          name?: string
+          price_gram?: number | null
+          rate_per_hour?: number
+          tint?: string
+          unlock?: string
+          unlock_target?: number | null
+        }
+        Relationships: []
+      }
+      tln_task_claims: {
+        Row: {
+          claimed_at: string
+          period: string
+          reward: number
+          task_id: string
+          tg_id: number
+        }
+        Insert: {
+          claimed_at?: string
+          period?: string
+          reward?: number
+          task_id: string
+          tg_id: number
+        }
+        Update: {
+          claimed_at?: string
+          period?: string
+          reward?: number
+          task_id?: string
+          tg_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tln_task_claims_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tln_tasks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tln_task_claims_tg_id_fkey"
+            columns: ["tg_id"]
+            isOneToOne: false
+            referencedRelation: "tln_players"
+            referencedColumns: ["tg_id"]
+          },
+        ]
+      }
+      tln_tasks: {
+        Row: {
+          active: boolean
+          chat: string | null
+          created_at: string
+          created_by: number | null
+          description: string
+          icon: string
+          id: string
+          image_url: string | null
+          kind: string
+          reward: number
+          sort: number
+          target: number
+          title: string
+          updated_at: string
+          url: string | null
+        }
+        Insert: {
+          active?: boolean
+          chat?: string | null
+          created_at?: string
+          created_by?: number | null
+          description?: string
+          icon?: string
+          id?: string
+          image_url?: string | null
+          kind?: string
+          reward?: number
+          sort?: number
+          target?: number
+          title: string
+          updated_at?: string
+          url?: string | null
+        }
+        Update: {
+          active?: boolean
+          chat?: string | null
+          created_at?: string
+          created_by?: number | null
+          description?: string
+          icon?: string
+          id?: string
+          image_url?: string | null
+          kind?: string
+          reward?: number
+          sort?: number
+          target?: number
+          title?: string
+          updated_at?: string
+          url?: string | null
+        }
+        Relationships: []
+      }
+      tln_withdrawals: {
+        Row: {
+          address: string
+          amount: number
+          created_at: string
+          fee_payment_id: string
+          id: string
+          note: string | null
+          processed_at: string | null
+          processed_by: string | null
+          status: string
+          tg_id: number
+          tx_hash: string | null
+        }
+        Insert: {
+          address: string
+          amount: number
+          created_at?: string
+          fee_payment_id: string
+          id?: string
+          note?: string | null
+          processed_at?: string | null
+          processed_by?: string | null
+          status?: string
+          tg_id: number
+          tx_hash?: string | null
+        }
+        Update: {
+          address?: string
+          amount?: number
+          created_at?: string
+          fee_payment_id?: string
+          id?: string
+          note?: string | null
+          processed_at?: string | null
+          processed_by?: string | null
+          status?: string
+          tg_id?: number
+          tx_hash?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tln_withdrawals_fee_payment_id_fkey"
+            columns: ["fee_payment_id"]
+            isOneToOne: true
+            referencedRelation: "tln_payments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tln_withdrawals_tg_id_fkey"
+            columns: ["tg_id"]
+            isOneToOne: false
+            referencedRelation: "tln_players"
+            referencedColumns: ["tg_id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -1546,6 +2183,58 @@ export type Database = {
       }
       talon_settle_contests: { Args: never; Returns: number }
       talon_stats: { Args: never; Returns: Json }
+      tln_ad_view: { Args: { _tg: number }; Returns: Json }
+      tln_checkin: { Args: { _tg: number }; Returns: Json }
+      tln_claim: { Args: { _tg: number }; Returns: Json }
+      tln_claim_gift: { Args: { _gift: string; _tg: number }; Returns: Json }
+      tln_claim_task: { Args: { _task: string; _tg: number }; Returns: Json }
+      tln_credit: {
+        Args: { _amt: number; _reason: string; _ref?: string; _tg: number }
+        Returns: undefined
+      }
+      tln_econ: { Args: { d: number; k: string }; Returns: number }
+      tln_fulfill_payment: {
+        Args: { _pid: string; _sender: string; _tx: string }
+        Returns: Json
+      }
+      tln_mult: {
+        Args: { p: Database["public"]["Tables"]["tln_players"]["Row"] }
+        Returns: number
+      }
+      tln_pay_upline: {
+        Args: {
+          _amt: number
+          _l1: number
+          _l2: number
+          _reason: string
+          _tg: number
+        }
+        Returns: undefined
+      }
+      tln_pending_for: { Args: { _tg: number }; Returns: number }
+      tln_process_withdraw: {
+        Args: { _approve: boolean; _by: string; _id: string; _tx: string }
+        Returns: Json
+      }
+      tln_register: {
+        Args: {
+          _first: string
+          _lang: string
+          _last: string
+          _photo: string
+          _ref: number
+          _tg: number
+          _username: string
+        }
+        Returns: Json
+      }
+      tln_request_withdraw: {
+        Args: { _address: string; _amount: number; _fee: string; _tg: number }
+        Returns: Json
+      }
+      tln_select_crew: { Args: { _crew: string; _tg: number }; Returns: Json }
+      tln_stats: { Args: never; Returns: Json }
+      tln_today: { Args: never; Returns: string }
     }
     Enums: {
       app_role: "admin" | "support"
