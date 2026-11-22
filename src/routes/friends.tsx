@@ -50,13 +50,13 @@ function FriendsPage() {
 
   return (
     <div>
-      <PageHeader eyebrow="Friends" title={<>Invite once.<br />Earn forever.</>} sub={`A friend is verified after ${econ.inviteActivationAds} ads.`} />
+      <PageHeader eyebrow="Friends" title="Invite & earn" sub={`A friend is verified after ${econ.inviteActivationAds} ads.`} />
 
       <div>
         <Panel hue="rose" className="px-5 pb-12 pt-5">
           <div className="flex items-center justify-between">
             <Pill className="bg-cream/70">Your squad</Pill>
-            <TintedObject src="/game/crew-mira.webp" natural className="size-20 animate-float" />
+            <TintedObject src="/game/crew-mira.webp" natural className="size-20" />
           </div>
           <div className="display num mt-1 text-[60px]">{me.activeInvites}</div>
           <div className="text-[13px] font-bold text-ink-soft">verified friends · {me.invites} joined</div>

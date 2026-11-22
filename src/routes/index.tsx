@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { WatchAdButton } from "@/components/game/ad-button";
 import { usePay } from "@/components/game/payment";
 import { Coin, GlassCard, NotchStrip, Panel, Pill, Progress, SectionTitle, TintedObject } from "@/components/game/ui";
-import { claimMining, dailyCheckin } from "@/lib/game.functions";
+import { claimMining, dailyCheckin, recordAdView } from "@/lib/game.functions";
+import { showRewardedAd } from "@/lib/ads";
 import { COIN_IMAGE, familyImage } from "@/lib/game/catalog";
 import {
   activeServers,
@@ -55,8 +56,8 @@ function MinePage() {
   const now = useNow(200);
   const idx = useCycle(WORDS.length, 3400);
   const pay = usePay();
-  const claim = useAction(() => claimMining(), { success: (r) => `+${fmtTalon(Number(r.amount), 6)} TALON claimed` });
-  const checkin = useAction(() => dailyCheckin(), {
+  const claim = useAction(async () => { await showRewardedAd(s?.settings.adZone); await recordAdView().catch(() => null); return claimMining(); }, { success: (r) => `+${fmtTalon(Number(r.amount), 6)} TALON claimed` });
+  const checkin = useAction(async () => { await showRewardedAd(s?.settings.adZone); return dailyCheckin(); }, {
     success: (r) => `Day ${r["streak"]} streak · +${fmtTalon(Number(r.amount), 4)} TALON`,
   });
   if (!s) return null;
@@ -100,7 +101,7 @@ function MinePage() {
             </Pill>
           </div>
 
-          <h1 className="display relative z-10 mt-5 text-[64px]">
+          <h1 className="display relative z-10 mt-5 text-[48px]">
             Mine
             <br />
             <span className="inline-flex items-center gap-2">
@@ -119,7 +120,7 @@ function MinePage() {
           <img
             src={crew?.image}
             alt={crew?.name}
-            className="pointer-events-none absolute -right-3 top-[196px] size-36 animate-float object-contain drop-shadow-[0_24px_30px_oklch(0.17_0.004_90/0.28)]"
+            className="pointer-events-none absolute -right-3 top-[196px] size-36 object-contain drop-shadow-[0_24px_30px_oklch(0.17_0.004_90/0.28)]"
           />
 
           <div className="relative z-10 mt-8">
@@ -183,7 +184,7 @@ function MinePage() {
               {Math.round(econ.turboMax * econ.turboStep * 100)}%.
             </p>
           </div>
-          <TintedObject src="/game/srv-2.webp" tint="var(--tint-orange)" className="size-20 shrink-0 animate-float" />
+          <TintedObject src="/game/srv-2.webp" tint="var(--tint-orange)" className="size-20 shrink-0" />
         </div>
         <div className="mt-4 grid grid-cols-10 gap-1">
           {Array.from({ length: econ.turboMax }).map((_, i) => (
@@ -246,7 +247,7 @@ function MinePage() {
       {flash && !s.flash.bought && (
         <Panel hue="rose" className="p-5">
           <div className="flex items-center gap-4">
-            <TintedObject src={familyImage(flash.family)} tint={flash.tint} className="size-24 shrink-0 animate-float" />
+            <TintedObject src={familyImage(flash.family)} tint={flash.tint} className="size-24 shrink-0" />
             <div className="min-w-0">
               <Pill className="bg-cream/70">
                 <Flame className="size-3" /> Flash deal · {fmtDuration(Date.parse(s.flash.endsAt) - now)}

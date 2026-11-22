@@ -122,7 +122,7 @@ function RootComponent() {
 
   useEffect(() => {
     bootTelegram();
-    const t = setTimeout(() => preloadInApp(), 6000);
+    const t = setTimeout(() => preloadInApp(), 3000);
     return () => clearTimeout(t);
   }, []);
 

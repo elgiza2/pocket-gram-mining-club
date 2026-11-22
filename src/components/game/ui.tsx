@@ -106,10 +106,9 @@ export function Pill({ children, className }: { children: ReactNode; className?:
 
 export function PageHeader({ eyebrow, title, sub }: { eyebrow: string; title: ReactNode; sub?: string }) {
   return (
-    <header className="animate-rise px-1 pb-4 pt-2">
+    <header className="animate-rise px-1 pb-3 pt-1">
       <div className="eyebrow">{eyebrow}</div>
-      <h1 className="display mt-1.5 text-[44px]">{title}</h1>
-      {sub && <p className="mt-2 max-w-[30ch] text-[15px] font-medium text-muted-foreground">{sub}</p>}
+      <h1 className="display mt-1 text-[30px]">{title}</h1>
     </header>
   );
 }

@@ -14,3 +14,4 @@
 - [x] Scheduler tick + GitHub Actions trigger
 - [ ] Connect Telegram bot (blocked: bot token from user)
 - [ ] Link bot from /101 → Settings, set Mini App URL in BotFather, make bot admin of @teslaiio (blocked: bot)
+- [x] Free Starter Node, 10x mining, instant referral bonus, ads before rewards, calmer UI

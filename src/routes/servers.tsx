@@ -50,7 +50,7 @@ function ServersPage() {
 
   return (
     <div>
-      <PageHeader eyebrow="Your fleet" title={<>90 servers.<br />One empire.</>} sub="Bigger machines mine faster. Each paid server runs for 30 days." />
+      <PageHeader eyebrow="Your fleet" title="Servers" sub="Bigger machines mine faster. Each paid server runs for 30 days." />
 
       {owned.length > 0 && (
         <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1">

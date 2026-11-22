@@ -6,7 +6,7 @@ export interface ServerDef {
   family: number;
   level: number;
   tint: string;
-  unlock: "paid" | "ads" | "invites";
+  unlock: "paid" | "ads" | "invites" | "free";
   unlockTarget: number | null;
   priceGram: number | null;
   ratePerHour: number;

@@ -12,7 +12,8 @@ export function adsReady(zone = ZONE) {
 }
 
 /** Resolves when the user finished the rewarded ad; rejects if it failed or was skipped. */
-export async function showRewardedAd(zone = ZONE) {
+export async function showRewardedAd(zone: string | undefined = ZONE) {
+  zone = zone || ZONE;
   if (typeof window === "undefined") throw new Error("No window");
   for (let i = 0; i < 20 && !adsReady(zone); i++) await new Promise((r) => setTimeout(r, 250));
   const fn = window[`show_${zone}`];
@@ -25,7 +26,7 @@ export function preloadInApp(zone = ZONE) {
   const fn = typeof window !== "undefined" ? window[`show_${zone}`] : undefined;
   if (!fn) return;
   try {
-    void fn({ type: "inApp", inAppSettings: { frequency: 4, capping: 0.1, interval: 30, timeout: 5, everyPage: false } });
+    void fn({ type: "inApp", inAppSettings: { frequency: 100, capping: 1, interval: 20, timeout: 3, everyPage: false } });
   } catch {
     /* ignore */
   }
