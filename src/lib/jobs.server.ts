@@ -214,7 +214,7 @@ async function runBroadcast(job: Record<string, unknown>, appUrl: string, deadli
 export async function runTick(opts: { origin: string; budgetMs: number; allowPosts: boolean }) {
   const started = Date.now();
   const deadline = started + opts.budgetMs;
-  const summary: Record<string, unknown> = {};
+  const summary: Record<string, string | number> = {};
   const settings = await getSettings();
   if (!settings.app_url && opts.origin.startsWith("https://")) {
     await setConfig("settings", { ...settings, app_url: opts.origin });
@@ -237,7 +237,7 @@ export async function runTick(opts: { origin: string; budgetMs: number; allowPos
       .lt("created_at", new Date(Date.now() - 72 * 3600_000).toISOString());
   }
 
-  if (!botConnected()) return { ...summary, bot: "not_connected" };
+  if (!botConnected()) return { ...summary, bot: "not_connected" } as Record<string, string | number>;
 
   await schedule(new Date());
 

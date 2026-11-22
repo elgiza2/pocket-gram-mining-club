@@ -100,7 +100,7 @@ function MinePage() {
             </Pill>
           </div>
 
-          <h1 className="display relative z-10 mt-5 text-[68px]">
+          <h1 className="display relative z-10 mt-5 text-[64px]">
             Mine
             <br />
             <span className="inline-flex items-center gap-2">
@@ -119,12 +119,12 @@ function MinePage() {
           <img
             src={crew?.image}
             alt={crew?.name}
-            className="pointer-events-none absolute -right-4 top-16 size-44 animate-float object-contain drop-shadow-[0_24px_30px_oklch(0.17_0.004_90/0.28)]"
+            className="pointer-events-none absolute -right-3 top-[196px] size-36 animate-float object-contain drop-shadow-[0_24px_30px_oklch(0.17_0.004_90/0.28)]"
           />
 
-          <div className="relative z-10 mt-7">
+          <div className="relative z-10 mt-8">
             <div className="eyebrow">Mined since last claim</div>
-            <div className="num mt-1 flex items-baseline gap-2 text-[40px] font-extrabold tracking-[-0.05em]">
+            <div className="num mt-1 flex items-baseline gap-2 text-[34px] font-extrabold tracking-[-0.05em]">
               +{fmtTalon(pending, 7)}
             </div>
             <div className="mt-3 flex items-center justify-between text-[12px] font-bold">

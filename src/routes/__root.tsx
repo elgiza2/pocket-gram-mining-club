@@ -17,8 +17,8 @@ import { Toaster } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
 import { GameLayout, Splash } from "@/components/game/shell";
 import { PaymentProvider } from "@/components/game/payment";
-import { bootTelegram } from "@/lib/telegram.client";
-import { preloadInApp } from "@/lib/ads.client";
+import { bootTelegram } from "@/lib/telegram-webapp";
+import { preloadInApp } from "@/lib/ads";
 import { useGame } from "@/lib/game/use-game";
 
 function NotFoundComponent() {
@@ -91,7 +91,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>

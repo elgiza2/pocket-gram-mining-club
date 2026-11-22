@@ -11,7 +11,7 @@ import { checkCommunity, getWalletHistory, requestWithdraw } from "@/lib/game.fu
 import { withdrawChecks } from "@/lib/game/economy";
 import { fmtGram, fmtTalon, shortAddr } from "@/lib/game/format";
 import { STATE_KEY, useGame } from "@/lib/game/use-game";
-import { haptic, openLink } from "@/lib/telegram.client";
+import { haptic, openLink } from "@/lib/telegram-webapp";
 
 export const Route = createFileRoute("/wallet")({
   head: () => ({
@@ -68,7 +68,10 @@ function WalletPage() {
   const allOk = checks.every((c) => c.ok) && amt >= econ.withdrawMin && address.length > 40;
 
   const verifyCommunity = async () => {
-    if (s.demo) return toast("Open TALON in Telegram");
+    if (s.demo) {
+      toast("Open TALON in Telegram");
+      return;
+    }
     setChecking(true);
     try {
       const r = await checkCommunity();

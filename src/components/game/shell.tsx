@@ -3,7 +3,7 @@ import { Pickaxe, Server, Target, Users, Wallet } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { fmtTalon } from "@/lib/game/format";
-import { haptic } from "@/lib/telegram.client";
+import { haptic } from "@/lib/telegram-webapp";
 import { useGame } from "@/lib/game/use-game";
 import { Coin } from "./ui";
 

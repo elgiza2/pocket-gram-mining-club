@@ -9,7 +9,7 @@ import { fmtDuration, fmtTalon } from "@/lib/game/format";
 import { nextUtcMidnight } from "@/lib/game/economy";
 import type { TaskView } from "@/lib/game/types";
 import { useAction, useGame, useNow } from "@/lib/game/use-game";
-import { openLink } from "@/lib/telegram.client";
+import { openLink } from "@/lib/telegram-webapp";
 
 export const Route = createFileRoute("/tasks")({
   head: () => ({

@@ -3,7 +3,8 @@ import { z } from "zod";
 import { tgAuth } from "./tg-middleware";
 import type { GameState, PaymentIntent } from "./game/types";
 
-type RpcResult = { ok: boolean; error?: string; amount?: number; wait?: number; [k: string]: unknown };
+type RpcScalar = string | number | boolean | null | undefined;
+type RpcResult = { ok: boolean; error?: string | undefined; amount?: number | undefined; wait?: number | undefined; [k: string]: RpcScalar };
 
 const ERRORS: Record<string, string> = {
   nothing_to_claim: "Nothing to claim yet — your servers are warming up",

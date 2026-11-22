@@ -8,8 +8,8 @@ import { checkPayment, startPayment } from "@/lib/game.functions";
 import { fmtGram, shortAddr } from "@/lib/game/format";
 import type { GameState, PaymentIntent, PaymentKind } from "@/lib/game/types";
 import { STATE_KEY } from "@/lib/game/use-game";
-import { haptic, openLink } from "@/lib/telegram.client";
-import { payWithTonConnect, tonkeeperLink } from "@/lib/tonconnect.client";
+import { haptic, openLink } from "@/lib/telegram-webapp";
+import { payWithTonConnect, tonkeeperLink } from "@/lib/tonconnect";
 
 interface PayRequest {
   kind: PaymentKind;

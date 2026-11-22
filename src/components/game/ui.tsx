@@ -32,8 +32,15 @@ export function Coin({ className }: { className?: string }) {
   return <img src={COIN_IMAGE} alt="TALON" className={cn("inline-block size-5 object-contain", className)} draggable={false} />;
 }
 
+const HUE_CLASS: Record<Hue, string> = {
+  lemon: "hue-lemon",
+  peach: "hue-peach",
+  sage: "hue-sage",
+  rose: "hue-rose",
+};
+
 export function Panel({ hue, className, children }: { hue: Hue; className?: string; children: ReactNode }) {
-  return <section className={cn("panel", `hue-${hue}`, className)}>{children}</section>;
+  return <section className={cn("panel", HUE_CLASS[hue], className)}>{children}</section>;
 }
 
 export function GlassCard({ className, children, onClick }: { className?: string; children: ReactNode; onClick?: () => void }) {

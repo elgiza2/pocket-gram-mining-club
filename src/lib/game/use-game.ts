@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { getDemoCatalog, getGameState } from "../game.functions";
-import { haptic, tg } from "../telegram.client";
+import { haptic, tg } from "../telegram-webapp";
 import { demoState } from "./demo";
 import type { GameState } from "./types";
 
@@ -40,7 +40,7 @@ export function useNow(ms = 1000) {
 /** Wraps a game action: demo guard, haptics, toast and state refresh. */
 export function useAction<TArgs, TResult>(
   fn: (args: TArgs) => Promise<TResult>,
-  opts: { success?: (r: TResult) => string | null; silent?: boolean } = {},
+  opts: { success?: (r: NoInfer<TResult>) => string | null; silent?: boolean } = {},
 ) {
   const qc = useQueryClient();
   return useMutation({

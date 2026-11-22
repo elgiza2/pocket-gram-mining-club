@@ -234,7 +234,7 @@ export const adminGetSettings = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     await requireRole(context.tg.username, "owner");
     const { getConfig, getSettings } = await import("./db.server");
-    return { economy: (await getConfig("economy")) ?? {}, settings: await getSettings() };
+    return { economy: ((await getConfig("economy")) ?? {}) as Record<string, number>, settings: await getSettings() };
   });
 
 export const adminSaveSettings = createServerFn({ method: "POST" })

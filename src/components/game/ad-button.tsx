@@ -3,7 +3,7 @@ import { Loader2, Play } from "lucide-react";
 import { toast } from "sonner";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import { recordAdView } from "@/lib/game.functions";
-import { showRewardedAd } from "@/lib/ads.client";
+import { showRewardedAd } from "@/lib/ads";
 import { useAction, useGame, useNow } from "@/lib/game/use-game";
 
 export function WatchAdButton({
@@ -29,7 +29,10 @@ export function WatchAdButton({
   const waiting = cooldownMs > 0;
 
   const run = async () => {
-    if (s.demo) return toast("Open TALON in Telegram to watch ads");
+    if (s.demo) {
+      toast("Open TALON in Telegram to watch ads");
+      return;
+    }
     setBusy(true);
     try {
       await showRewardedAd(s.settings.adZone);

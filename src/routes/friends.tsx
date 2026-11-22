@@ -6,8 +6,9 @@ import { Button } from "@/components/ui/button";
 import { GlassCard, NotchStrip, PageHeader, Panel, Pill, Progress, SectionTitle, TintedObject } from "@/components/game/ui";
 import { getFriends } from "@/lib/game.functions";
 import { fmtTalon } from "@/lib/game/format";
+import { familyImage } from "@/lib/game/catalog";
 import { useGame } from "@/lib/game/use-game";
-import { haptic, shareLink } from "@/lib/telegram.client";
+import { haptic, shareLink } from "@/lib/telegram-webapp";
 
 export const Route = createFileRoute("/friends")({
   head: () => ({
@@ -107,7 +108,7 @@ function FriendsPage() {
 
       {friendNode && (
         <GlassCard className="mt-3 flex items-center gap-3">
-          <TintedObject src="/game/srv-2.webp" tint={friendNode.tint} className="size-16 shrink-0" />
+          <TintedObject src={familyImage(friendNode.family)} tint={friendNode.tint} className="size-16 shrink-0" />
           <div className="min-w-0 flex-1">
             <div className="text-[15px] font-extrabold tracking-tight">Free {friendNode.name}</div>
             <div className="text-[12px] font-semibold text-muted-foreground">Unlocks at {friendNode.unlockTarget} verified friends</div>

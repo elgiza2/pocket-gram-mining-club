@@ -3,11 +3,11 @@ export const TELEGRAM_PUBLIC_KEY_HEX = "e7bf03a2fa4602af4580703d88dda5bb59f32ed8
 
 export interface TgUser {
   id: number;
-  first_name?: string;
-  last_name?: string;
-  username?: string;
-  photo_url?: string;
-  language_code?: string;
+  first_name?: string | undefined;
+  last_name?: string | undefined;
+  username?: string | undefined;
+  photo_url?: string | undefined;
+  language_code?: string | undefined;
 }
 
 export interface VerifiedInit {

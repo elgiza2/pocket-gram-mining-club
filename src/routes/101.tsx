@@ -28,7 +28,7 @@ import {
   adminUploadImage,
 } from "@/lib/admin.functions";
 import { fmtGram, fmtTalon, shortAddr } from "@/lib/game/format";
-import { tg } from "@/lib/telegram.client";
+import { tg } from "@/lib/telegram-webapp";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/101")({
