@@ -64,6 +64,7 @@ export interface Econ {
   withdrawAdsAlt: number;
   passPriceGram: number;
   flashDiscount: number;
+  contestPrizes: number[];
 }
 
 export interface Me {

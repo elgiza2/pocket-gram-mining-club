@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { CalendarCheck, ChevronRight, Flame, Rocket, Zap } from "lucide-react";
+import { ArrowUpRight, CalendarCheck, ChevronRight, Flame, Rocket, TrendingDown, TrendingUp, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { WatchAdButton } from "@/components/game/ad-button";
 import { usePay } from "@/components/game/payment";
@@ -18,6 +19,7 @@ import {
   turboStacksActive,
 } from "@/lib/game/economy";
 import { fmtDuration, fmtGram, fmtTalon } from "@/lib/game/format";
+import { getTalonMarket, TALON_MARKET_URL } from "@/lib/market.functions";
 import type { Hue } from "@/lib/game/types";
 import { useAction, useGame, useNow } from "@/lib/game/use-game";
 
@@ -56,6 +58,7 @@ function MinePage() {
   const now = useNow(200);
   const idx = useCycle(WORDS.length, 3400);
   const pay = usePay();
+  const market = useQuery({ queryKey: ["talon-market"], queryFn: () => getTalonMarket(), staleTime: 60_000, refetchInterval: 300_000 });
   const claim = useAction(async () => { await showRewardedAd(s?.settings.adZone); await recordAdView().catch(() => null); return claimMining(); }, { success: (r) => `+${fmtTalon(Number(r.amount), 6)} TALON claimed` });
   const checkin = useAction(async () => { await showRewardedAd(s?.settings.adZone); return dailyCheckin(); }, {
     success: (r) => `Day ${r["streak"]} streak · +${fmtTalon(Number(r.amount), 4)} TALON`,
@@ -150,6 +153,32 @@ function MinePage() {
           ]}
         />
       </div>
+
+      <a href={TALON_MARKET_URL} target="_blank" rel="noreferrer" className="glass press block rounded-[28px] p-4">
+        <div className="flex items-center gap-3">
+          <Coin className="size-12 shrink-0" />
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2">
+              <span className="text-[15px] font-extrabold tracking-tight">TALON</span>
+              <span className="flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">
+                <span className="size-1.5 rounded-full bg-success" /> Live
+              </span>
+            </div>
+            <div className="mt-0.5 flex items-baseline gap-2">
+              <span className="display num text-[28px]">{market.data ? `$${market.data.priceUsd.toFixed(2)}` : "—"}</span>
+              {market.data && (
+                <span className={`flex items-center gap-0.5 text-[12px] font-extrabold ${market.data.change24h >= 0 ? "text-success" : "text-destructive"}`}>
+                  {market.data.change24h >= 0 ? <TrendingUp className="size-3.5" /> : <TrendingDown className="size-3.5" />}
+                  {market.data.change24h >= 0 ? "+" : ""}{market.data.change24h.toFixed(1)}%
+                </span>
+              )}
+            </div>
+          </div>
+          <div className="flex items-center gap-1 text-[12px] font-extrabold text-ink-soft">
+            DYOR <ArrowUpRight className="size-4" />
+          </div>
+        </div>
+      </a>
 
       {running.length === 0 && (
         <GlassCard className="animate-rise">

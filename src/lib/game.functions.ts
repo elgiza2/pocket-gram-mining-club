@@ -193,20 +193,30 @@ export const getFriends = createServerFn({ method: "POST" })
   .middleware([tgAuth])
   .handler(async ({ context }) => {
     const { db } = await import("./db.server");
-    const [friends, top] = await Promise.all([
+    const day = new Date().toISOString().slice(0, 10);
+    const startsAt = `${day}T00:00:00.000Z`;
+    const endsAt = new Date(Date.parse(startsAt) + 86_400_000).toISOString();
+    const [friends, board, myToday] = await Promise.all([
       db()
         .from("tln_players")
         .select("first_name, username, ads_total, ref_activated, created_at, photo_url")
         .eq("referrer_id", context.tg.id)
         .order("created_at", { ascending: false })
         .limit(50),
+      db().rpc("tln_contest_board", { _day: day }),
       db()
         .from("tln_players")
-        .select("tg_id, first_name, active_invites, photo_url")
-        .gt("active_invites", 0)
-        .order("active_invites", { ascending: false })
-        .limit(20),
+        .select("tg_id", { count: "exact", head: true })
+        .eq("referrer_id", context.tg.id)
+        .gte("created_at", startsAt)
+        .lt("created_at", endsAt),
     ]);
+    const rows = (board.data ?? []) as Array<{ player_id: number | string; invites: number | string; rank: number | string }>;
+    const ids = rows.map((r) => Number(r.player_id));
+    const people = ids.length
+      ? ((await db().from("tln_players").select("tg_id, first_name, username, photo_url").in("tg_id", ids)).data ?? [])
+      : [];
+    const byId = new Map(people.map((p) => [Number(p.tg_id), p]));
     return {
       friends: (friends.data ?? []).map((f) => ({
         name: f.first_name || f.username || "Friend",
@@ -215,12 +225,22 @@ export const getFriends = createServerFn({ method: "POST" })
         verified: !!f.ref_activated,
         joinedAt: f.created_at as string,
       })),
-      leaderboard: (top.data ?? []).map((t) => ({
-        name: t.first_name || "Miner",
-        photo: t.photo_url as string | null,
-        invites: Number(t.active_invites),
-        me: Number(t.tg_id) === context.tg.id,
-      })),
+      contest: {
+        endsAt,
+        myInvites: myToday.count ?? 0,
+        myRank: rows.find((r) => Number(r.player_id) === context.tg.id)?.rank ?? null,
+        leaders: rows.map((r) => {
+          const p = byId.get(Number(r.player_id));
+          return {
+            tgId: Number(r.player_id),
+            rank: Number(r.rank),
+            name: p?.first_name || p?.username || "Miner",
+            photo: (p?.photo_url as string | null | undefined) ?? null,
+            invites: Number(r.invites),
+            me: Number(r.player_id) === context.tg.id,
+          };
+        }),
+      },
     };
   });
 

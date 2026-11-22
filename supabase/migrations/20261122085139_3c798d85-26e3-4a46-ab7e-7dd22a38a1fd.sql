@@ -1,0 +1,2 @@
+CREATE POLICY "Service role manages contest rewards" ON public.tln_contest_rewards FOR ALL TO service_role USING (true) WITH CHECK (true);
+CREATE INDEX tln_contest_rewards_tg_id_idx ON public.tln_contest_rewards (tg_id);

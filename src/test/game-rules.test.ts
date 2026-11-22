@@ -29,6 +29,18 @@ describe("withdraw rules", () => {
   });
 });
 
+describe("daily referral contest", () => {
+  it("pays 1 TALON to first place", () => {
+    expect(DEFAULT_ECON.contestPrizes[0]).toBe(1);
+  });
+  it("rewards exactly the top 10 with descending positive prizes", () => {
+    const prizes = DEFAULT_ECON.contestPrizes;
+    expect(prizes).toHaveLength(10);
+    expect(prizes.every((prize) => prize > 0)).toBe(true);
+    expect(prizes.every((prize, i) => i === 0 || prize < prizes[i - 1]!)).toBe(true);
+  });
+});
+
 describe("mining", () => {
   it("stops accruing once storage is full", () => {
     const now = 10 * H;

@@ -558,6 +558,7 @@ const ECON_FIELDS: [string, string][] = [
   ["withdraw_ads_alt", "Ads instead of 1 referral"],
   ["pass_price_gram", "Turbo Pass price GRAM"],
   ["flash_discount", "Flash deal discount (0.35 = 35%)"],
+  ...Array.from({ length: 10 }, (_, i): [string, string] => [`contest_prize_${i + 1}`, `Daily contest rank #${i + 1} TALON`]),
 ];
 
 function Settings() {

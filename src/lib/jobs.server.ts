@@ -148,7 +148,7 @@ export async function composeBroadcast(payload: Record<string, unknown>, appUrl:
                 icon_custom_emoji_id: TG_ICON.coin,
                 callback_data: `gift:${payload["gift_id"]}`,
                 style: "success",
-              },
+              } as Btn,
             ],
             [open("Open TALON", "primary")],
           ],
@@ -256,9 +256,45 @@ export async function runTick(opts: { origin: string; budgetMs: number; allowPos
       .lt("created_at", new Date(Date.now() - 72 * 3600_000).toISOString());
   }
 
+  // Settle yesterday's referral race independently of bot availability.
+  const contestDay = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+  const lastContest = await getConfig<{ day: string }>("contest_last_settled");
+  if (lastContest?.day !== contestDay) {
+    try {
+      const { data: awarded, error } = await db().rpc("tln_settle_referral_contest", { _day: contestDay });
+      if (error) throw new Error(error.message);
+      await setConfig("contest_last_settled", { day: contestDay });
+      summary["contest_awards"] = awarded;
+    } catch (e) {
+      summary["contest_error"] = String(e);
+    }
+  }
+
   if (!botConnected()) return { ...summary, bot: "not_connected" } as Record<string, string | number>;
 
   await schedule(new Date());
+
+  const { data: unnotified } = await db()
+    .from("tln_contest_rewards")
+    .select("id, tg_id, rank, invites, reward")
+    .is("notified_at", null)
+    .order("created_at")
+    .limit(20);
+  for (const prize of unnotified ?? []) {
+    try {
+      await tgApi("sendMessage", {
+        chat_id: prize.tg_id,
+        text: `🏆 <b>Daily referral race · #${prize.rank}</b>\n\nYou brought <b>${prize.invites} new ${prize.invites === 1 ? "miner" : "miners"}</b> and won <b>+${fmtTalon(Number(prize.reward), 3)} TALON</b>.\nYour prize is already in your balance.`,
+        parse_mode: "HTML",
+        reply_markup: keyboard([
+          [{ text: "View leaderboard", icon_custom_emoji_id: TG_ICON.coin, web_app: { url: `${appUrl}/friends` }, style: "success" }],
+        ]),
+      });
+      await db().from("tln_contest_rewards").update({ notified_at: new Date().toISOString() }).eq("id", prize.id);
+    } catch {
+      // Leave notified_at empty so the next scheduler tick retries.
+    }
+  }
 
   if (opts.allowPosts) {
     const { data: post } = await db()

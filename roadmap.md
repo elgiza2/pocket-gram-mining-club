@@ -8,7 +8,7 @@
 - [x] Quests (ads ladder up to 1000/day, invites ladder, community, admin tasks)
 - [x] Friends page (2-level rewards, milestones, leaderboard)
 - [x] Wallet / withdraw (min 1 TALON, 0.05 GRAM fee, community, 1 ref or 25 ads)
-- [x] GRAM payments (wallet connect + manual memo) with on-chain verification
+- [x] GRAM payments (wallet connect + automatic on-chain confirmation)
 - [x] Admin /101 (stats, withdrawals, payments, tasks CRUD, task admins, gifts, settings)
 - [x] Bot: /start, gift claim, /101, daily notifications, daily channel posts with AI image
 - [x] Scheduler tick + GitHub Actions trigger
@@ -17,7 +17,7 @@
 - [x] Free Starter Node, 10x mining, instant referral bonus, ads before rewards, calmer UI
 - [x] Extra-clean Vela styling across every page + animated glass bottom navigation
 - [x] FinanceEmoji /start artwork and caption + published Mini App URL
-- [ ] Custom glossy 3D bottom-nav icons + colored FinanceEmoji bot buttons
-- [ ] Wallet-connect automatic payments only (remove Tonkeeper/manual payment UI)
-- [ ] Daily referral contest with rewards for the top 10
-- [ ] TALON token link and live price on the Mine page
+- [x] Custom glossy 3D bottom-nav icons + colored FinanceEmoji bot buttons
+- [x] Wallet-connect automatic payments only (remove Tonkeeper/manual payment UI)
+- [x] Daily referral contest with rewards for the top 10
+- [x] TALON token link and live price on the Mine page

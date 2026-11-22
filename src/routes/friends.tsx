@@ -117,19 +117,44 @@ function FriendsPage() {
         </GlassCard>
       )}
 
-      <SectionTitle title="Top inviters" action={<Crown className="size-5" />} />
+      <SectionTitle
+        title="Daily referral race"
+        action={
+          <Pill>
+            <Crown className="size-3.5" /> Top 10 win
+          </Pill>
+        }
+      />
+      <Panel hue="lemon" className="mb-3 p-4">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <div className="eyebrow">Today's #1 prize</div>
+            <div className="display num mt-1 text-[34px]">{fmtTalon(econ.contestPrizes[0] ?? 1, 1)} TALON</div>
+            <div className="mt-1 text-[12px] font-bold text-ink-soft">New joins today · rewards down to #10</div>
+          </div>
+          <div className="rounded-2xl bg-cream/65 px-3 py-2 text-right">
+            <div className="num text-[22px] font-extrabold">{friends.data?.contest.myInvites ?? 0}</div>
+            <div className="text-[10px] font-extrabold uppercase tracking-[0.1em] text-ink-soft">
+              {friends.data?.contest.myRank ? `Rank #${friends.data.contest.myRank}` : "Your joins"}
+            </div>
+          </div>
+        </div>
+      </Panel>
       <GlassCard className="p-2">
-        {(friends.data?.leaderboard ?? []).length === 0 && (
-          <p className="p-3 text-center text-[13px] font-semibold text-muted-foreground">Be the first on the board.</p>
+        {(friends.data?.contest.leaders ?? []).length === 0 && (
+          <p className="p-3 text-center text-[13px] font-semibold text-muted-foreground">Bring today's first new miner.</p>
         )}
-        {(friends.data?.leaderboard ?? []).map((r, i) => (
-          <div key={i} className={r.me ? "flex items-center gap-3 rounded-2xl bg-lemon px-3 py-2.5" : "flex items-center gap-3 px-3 py-2.5"}>
-            <div className="num w-6 text-center text-[13px] font-extrabold">{i + 1}</div>
-            <div className="grid size-8 place-items-center overflow-hidden rounded-full bg-ink text-[12px] font-extrabold text-cream">
+        {(friends.data?.contest.leaders ?? []).map((r) => (
+          <div key={r.tgId} className={r.me ? "flex items-center gap-3 rounded-2xl bg-lemon px-3 py-2.5" : "flex items-center gap-3 px-3 py-2.5"}>
+            <div className="num w-6 text-center text-[13px] font-extrabold">#{r.rank}</div>
+            <div className="grid size-8 shrink-0 place-items-center overflow-hidden rounded-full bg-ink text-[12px] font-extrabold text-cream">
               {r.photo ? <img src={r.photo} alt="" className="size-full object-cover" /> : r.name[0]}
             </div>
-            <div className="min-w-0 flex-1 truncate text-[14px] font-bold">{r.name}</div>
-            <div className="num text-[13px] font-extrabold">{r.invites}</div>
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-[14px] font-bold">{r.name}</div>
+              <div className="num text-[11px] font-semibold text-muted-foreground">{r.invites} new {r.invites === 1 ? "join" : "joins"}</div>
+            </div>
+            <div className="num text-[13px] font-extrabold text-success">+{fmtTalon(econ.contestPrizes[r.rank - 1] ?? 0, 3)}</div>
           </div>
         ))}
       </GlassCard>

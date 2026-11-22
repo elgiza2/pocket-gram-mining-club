@@ -43,6 +43,7 @@ export const DEFAULT_ECON: Econ = {
   withdrawAdsAlt: 25,
   passPriceGram: 0.15,
   flashDiscount: 0.35,
+  contestPrizes: [1, 0.5, 0.25, 0.1, 0.075, 0.05, 0.04, 0.03, 0.02, 0.01],
 };
 
 export function econFromConfig(raw: Record<string, unknown> | null | undefined): Econ {
@@ -70,5 +71,6 @@ export function econFromConfig(raw: Record<string, unknown> | null | undefined):
     withdrawAdsAlt: n("withdraw_ads_alt", d.withdrawAdsAlt),
     passPriceGram: n("pass_price_gram", d.passPriceGram),
     flashDiscount: n("flash_discount", d.flashDiscount),
+    contestPrizes: d.contestPrizes.map((fallback, i) => n(`contest_prize_${i + 1}`, fallback)),
   };
 }
