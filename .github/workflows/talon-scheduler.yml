@@ -12,5 +12,5 @@ jobs:
     steps:
       - name: Run scheduler tick
         run: |
-          URL="${{ vars.TALON_URL || 'https://project--3dd37559-4434-445c-bac2-458fe3aedd35-dev.lovable.app' }}"
+          URL="${{ vars.TALON_URL || 'https://pocket-gram-mining-club.lovable.app' }}"
           curl -fsS --max-time 150 "$URL/api/public/cron" || echo "tick failed"

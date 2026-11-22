@@ -117,12 +117,6 @@ function MinePage() {
             </span>
           </h1>
 
-          <img
-            src={crew?.image}
-            alt={crew?.name}
-            className="pointer-events-none absolute -right-3 top-[196px] size-36 object-contain drop-shadow-[0_24px_30px_oklch(0.17_0.004_90/0.28)]"
-          />
-
           <div className="relative z-10 mt-8">
             <div className="eyebrow">Mined since last claim</div>
             <div className="num mt-1 flex items-baseline gap-2 text-[34px] font-extrabold tracking-[-0.05em]">

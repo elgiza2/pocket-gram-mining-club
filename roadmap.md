@@ -13,7 +13,7 @@
 - [x] Bot: /start, gift claim, /101, daily notifications, daily channel posts with AI image
 - [x] Scheduler tick + GitHub Actions trigger
 - [x] Connect Telegram bot (@Talonminibot)
-- [ ] Link bot from /101 → Settings, set Mini App URL in BotFather, make bot admin of @teslaiio (blocked: bot)
+- [ ] Make @Talonminibot an admin in @teslaiio for automatic community posts (blocked: channel admin access)
 - [x] Free Starter Node, 10x mining, instant referral bonus, ads before rewards, calmer UI
-- [ ] Extra-clean Vela styling across every page + animated glass bottom navigation
-- [ ] FinanceEmoji /start artwork and caption + published Mini App URL
+- [x] Extra-clean Vela styling across every page + animated glass bottom navigation
+- [x] FinanceEmoji /start artwork and caption + published Mini App URL
