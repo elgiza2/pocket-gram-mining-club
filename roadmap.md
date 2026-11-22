@@ -13,7 +13,7 @@
 - [x] Bot: /start, gift claim, /101, daily notifications, daily channel posts with AI image
 - [x] Scheduler tick + GitHub Actions trigger
 - [x] Connect Telegram bot (@Talonminibot)
-- [ ] Make @Talonminibot an admin in @teslaiio for automatic community posts (blocked: channel admin access)
+- [x] Confirm @Talonminibot can publish in @teslaiio (first photo post delivered)
 - [x] Free Starter Node, 10x mining, instant referral bonus, ads before rewards, calmer UI
 - [x] Extra-clean Vela styling across every page + animated glass bottom navigation
 - [x] FinanceEmoji /start artwork and caption + published Mini App URL
@@ -24,3 +24,5 @@
 - [x] Redesign withdrawal steps and auto-fill the address from the connected TON wallet
 - [x] Move toast notifications away from the header to above the bottom navigation
 - [x] Use the uploaded official TALON coin icon throughout the app and favicon
+- [ ] Edit first channel post: photo, all-bold caption, no emojis, direct Mini App button
+- [ ] Apply the same format to all future daily channel posts

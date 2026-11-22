@@ -1,5 +1,6 @@
 import { db } from "./db.server";
-import { escapeHtml, keyboard, TG_ICON, tgApi } from "./telegram.server";
+import { tgApi } from "./telegram.server";
+import { channelCaption, channelKeyboard } from "./channel-post";
 
 const AI = "https://ai.gateway.lovable.dev/v1";
 
@@ -32,7 +33,7 @@ async function aiJson(prompt: string) {
         {
           role: "system",
           content:
-            "You write short, punchy Telegram channel posts for TALON, a mining game Mini App. Users mine TALON tokens with servers, boost with ads, invite friends, and pay upgrades in GRAM. English only. Hype but honest: never promise profits or guaranteed returns.",
+            "You write short, punchy Telegram channel posts for TALON, a mining game Mini App. Users mine TALON tokens with servers, boost with ads, invite friends, and pay upgrades in GRAM. English only. No emojis, decorative symbols or Markdown formatting. Hype but honest: never promise profits or guaranteed returns.",
         },
         { role: "user", content: prompt },
       ],
@@ -46,8 +47,8 @@ async function aiJson(prompt: string) {
             additionalProperties: false,
             required: ["headline", "body", "image_subject"],
             properties: {
-              headline: { type: "string", description: "Max 60 chars, may start with one emoji" },
-              body: { type: "string", description: "2-4 short lines, max 420 chars, plain text, may use emojis" },
+              headline: { type: "string", description: "Max 60 chars, plain text, no emojis" },
+              body: { type: "string", description: "2-4 short lines, max 420 chars, plain text, no emojis" },
               image_subject: { type: "string", description: "One glossy 3D object to illustrate the post" },
             },
           },
@@ -86,8 +87,8 @@ async function aiImage(subject: string) {
 }
 
 export async function publishChannelPost(opts: { slot: string; appUrl: string; chat: string; botUsername: string }) {
-  const theme = THEMES[Math.floor(Math.random() * THEMES.length)]!;
-  let headline = "⛏ TALON never stops mining";
+  const theme = THEMES[Math.floor(Math.random() * THEMES.length)] ?? THEMES[0];
+  let headline = "TALON never stops mining";
   let body = "Your servers mine every second. Claim, boost with Turbo and invite friends to mine even faster.";
   let photo = `${opts.appUrl}/game/welcome.jpg`;
   try {
@@ -106,15 +107,13 @@ export async function publishChannelPost(opts: { slot: string; appUrl: string; c
   } catch (e) {
     console.error("post text failed", e);
   }
-  const caption = `<b>${escapeHtml(headline)}</b>\n\n${escapeHtml(body)}`;
+  const caption = channelCaption(headline, body);
   const msg = await tgApi<{ message_id: number }>("sendPhoto", {
     chat_id: opts.chat,
     photo,
-    caption: caption.slice(0, 1020),
+    caption,
     parse_mode: "HTML",
-    reply_markup: keyboard([
-      [{ text: "Open TALON", icon_custom_emoji_id: TG_ICON.mine, url: `https://t.me/${opts.botUsername}?startapp=news`, style: "success" }],
-    ]),
+    reply_markup: channelKeyboard(),
   });
   return { messageId: msg.message_id, headline, photo };
 }

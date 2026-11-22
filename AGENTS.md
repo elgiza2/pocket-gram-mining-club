@@ -39,3 +39,4 @@ use the editor.
 - Scheduling has no pg_cron: `/api/public/cron` is an idempotent tick driven by the GitHub Actions workflow, the bot webhook and the admin "Run scheduler" button; broadcast batches claim their cursor optimistically so ticks never double-send.
 - Economy numbers live in the `tln_config` row `economy` (editable in /101); code defaults in `src/lib/game/catalog.ts` must match the seeded values.
 - GRAM payments are matched on-chain by a unique memo comment via tonapi; never mark a payment paid without a matching transaction hash.
+- Keep channel caption and keyboard delivery policy in the shared channel-post helper so manual and scheduled posts cannot drift.
