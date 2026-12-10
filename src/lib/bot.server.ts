@@ -17,45 +17,28 @@ interface TgUpdate {
 }
 
 type CaptionEntity = {
-  type: "bold" | "custom_emoji";
+  type: "bold";
   offset: number;
   length: number;
-  custom_emoji_id?: string;
 };
 
-const FINANCE_EMOJI = {
-  welcome: ["⭐", "5267500801240092311"],
-  mine: ["⛏", "5197371802136892976"],
-  coin: ["🪙", "5377505475015235101"],
-  boost: ["🚀", "5195033767969839232"],
-  earn: ["💰", "5287231198098117669"],
-  wallet: ["💳", "5445353829304387411"],
-} as const;
-
-/** Builds Telegram's UTF-16 entity offsets for the FinanceEmoji custom icons. */
+/** Builds the clean, bold Telegram welcome caption without emoji characters. */
 export function welcomeCaption(firstName: string) {
-  const heading = `${FINANCE_EMOJI.welcome[0]} Welcome to TALON, ${firstName.trim() || "miner"}`;
-  let caption = heading;
-  const entities: CaptionEntity[] = [
-    { type: "custom_emoji", offset: 0, length: FINANCE_EMOJI.welcome[0].length, custom_emoji_id: FINANCE_EMOJI.welcome[1] },
-    { type: "bold", offset: 0, length: heading.length },
-  ];
+  const heading = `Welcome to TALON, ${firstName.trim() || "miner"}`;
   const lines = [
-    [...FINANCE_EMOJI.mine, "Mine TALON every second"],
-    [...FINANCE_EMOJI.coin, "Free Starter Node included"],
-    [...FINANCE_EMOJI.boost, "Boost up to 3× with Turbo"],
-    [...FINANCE_EMOJI.earn, "Earn 15% from every friend"],
-    [...FINANCE_EMOJI.wallet, "Withdraw to your TON wallet"],
-  ] as const;
-  for (const [emoji, id, text] of lines) {
-    caption += `\n${caption === heading ? "\n" : ""}${emoji} ${text}`;
-    const offset = caption.length - emoji.length - text.length - 1;
-    entities.push(
-      { type: "custom_emoji", offset, length: emoji.length, custom_emoji_id: id },
-      { type: "bold", offset, length: emoji.length + text.length + 1 },
-    );
+    "Mine TALON every second",
+    "Free Starter Node included",
+    "Boost up to 3× with Turbo",
+    "Earn 15% from every friend",
+    "Withdraw to your TON wallet",
+  ];
+  const caption = `${heading}\n\n${lines.join("\n")}\n\nYour server is already mining. Tap Start mining.`;
+  const entities: CaptionEntity[] = [{ type: "bold", offset: 0, length: heading.length }];
+  let offset = heading.length + 2;
+  for (const line of lines) {
+    entities.push({ type: "bold", offset, length: line.length });
+    offset += line.length + 1;
   }
-  caption += "\n\nYour server is already mining. Tap Start mining.";
   const actionOffset = caption.lastIndexOf("Start mining");
   entities.push({ type: "bold", offset: actionOffset, length: "Start mining".length });
   return { caption, entities };
@@ -66,17 +49,16 @@ export async function welcome(chatId: number, firstName: string, appUrl: string)
   const invite = `https://t.me/${bot.username}?startapp=r${chatId}`;
   const settings = await getSettings();
   const buttons: Btn[][] = [
-    [{ text: "Start mining", icon_custom_emoji_id: TG_ICON.mine, web_app: { url: `${appUrl}/` }, style: "success" }],
+    [{ text: "Start mining", web_app: { url: `${appUrl}/` }, style: "success" }],
     [
-      { text: "Daily quests", icon_custom_emoji_id: TG_ICON.quest, web_app: { url: `${appUrl}/tasks` }, style: "primary" },
-      { text: "Invite & earn", icon_custom_emoji_id: TG_ICON.earn, web_app: { url: `${appUrl}/friends` }, style: "success" },
+      { text: "Daily quests", web_app: { url: `${appUrl}/tasks` }, style: "primary" },
+      { text: "Invite & earn", web_app: { url: `${appUrl}/friends` }, style: "success" },
     ],
     [
-      { text: "Community", icon_custom_emoji_id: TG_ICON.community, url: settings.community_url, style: "primary" },
+      { text: "Community", url: settings.community_url, style: "primary" },
       {
         text: "Share link",
-        icon_custom_emoji_id: TG_ICON.share,
-        url: `https://t.me/share/url?url=${encodeURIComponent(invite)}&text=${encodeURIComponent("⛏ Mine TALON with me — free server inside!")}`,
+        url: `https://t.me/share/url?url=${encodeURIComponent(invite)}&text=${encodeURIComponent("Mine TALON with me — free server inside!")}`,
         style: "primary",
       },
     ],
