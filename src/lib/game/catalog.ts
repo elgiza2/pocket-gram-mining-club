@@ -1,4 +1,3 @@
-import talonCoinAsset from "@/assets/talon-coin.png.asset.json";
 import type { Econ, Hue } from "./types";
 
 export const HUES: Hue[] = ["lemon", "peach", "sage", "rose"];
@@ -16,7 +15,7 @@ export const FAMILY_NAMES = [
 ] as const;
 
 export const familyImage = (family: number) => `/game/srv-${family}.webp`;
-export const COIN_IMAGE = talonCoinAsset.url;
+export const COIN_IMAGE = "/game/talon-coin.webp";
 
 /** Storage upgrades: how long servers keep mining before a claim is needed. */
 export const STORAGE_TIERS = [
